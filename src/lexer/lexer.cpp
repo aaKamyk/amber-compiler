@@ -1,6 +1,5 @@
 #include "lexer.hpp"
 
-#include <cassert>
 #include <iostream>
 #include <map>
 
@@ -157,7 +156,7 @@ Token lxr::Lexer::consume_token(
 }
 
 Token lxr::Lexer::comment_token() {
-    assert(this->peek(0) == '/' && this->peek(1) == '/');
+    lib::assert(this->peek(0) == '/' && this->peek(1) == '/');
 
     this->consume(2);
     const auto comment_len = this->get_comment_len();
@@ -165,7 +164,7 @@ Token lxr::Lexer::comment_token() {
 }
 
 Token lxr::Lexer::block_comment_token() {
-    assert(this->peek(0) == '/' && this->peek(1) == '*');
+    lib::assert(this->peek(0) == '/' && this->peek(1) == '*');
 
     this->consume(2);
     const auto block_comment_len = this->get_block_comment_len();

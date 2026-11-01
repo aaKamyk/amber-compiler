@@ -1,6 +1,5 @@
 #include "hir.hpp"
 
-#include <cassert>
 #include <format>
 #include <iostream>
 #include <ranges>
@@ -477,12 +476,12 @@ type::TypeID hir::Hir::resolve_type(const std::string& ident) const {
 }
 
 const hir::Scope& hir::Hir::current_scope() const {
-    assert(!m_active_scopes.empty());
+    lib::assert(!m_active_scopes.empty());
     return m_active_scopes.back();
 }
 
 hir::Scope& hir::Hir::current_scope() {
-    assert(!m_active_scopes.empty());
+    lib::assert(!m_active_scopes.empty());
     return m_active_scopes.back();
 }
 
@@ -491,7 +490,7 @@ void hir::Hir::push_scope() {
 }
 
 void hir::Hir::pop_scope() {
-    assert(!m_active_scopes.empty());
+    lib::assert(!m_active_scopes.empty());
     m_active_scopes.pop_back();
 }
 
@@ -563,10 +562,10 @@ std::unique_ptr<Atom> hir::Hir::ensure_atom(std::unique_ptr<Expression> expr) {
 
 hir::Instruction& hir::Hir::get_last_instruction() const {
     if (m_active_function) {
-        assert(!m_active_function->empty());
+        lib::assert(!m_active_function->empty());
         return *m_active_function->back();
     }
-    assert(!m_global_init.empty());
+    lib::assert(!m_global_init.empty());
     return *m_global_init.back();
 }
 
