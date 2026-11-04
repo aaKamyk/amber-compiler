@@ -11,7 +11,7 @@
 Result<ReturnCode> run_compiler(const int argc, const char** argv) {
     try {
         const auto args_arr = std::vector<std::string_view>{argv, argv + argc};
-        const auto args = parse_arguments(std::span{args_arr});
+        const auto args = args::parse_arguments(std::span{args_arr});
 
         auto source_map = SourceMap::from_args(args);
         CompilationContext ctx;
@@ -20,7 +20,7 @@ Result<ReturnCode> run_compiler(const int argc, const char** argv) {
             return Result<ReturnCode>::Err({"Could not initialize source map"});
         }
         ctx.source_map = std::move(source_map).unwrap();
-        const auto output = get_output_from_file(args);
+        const auto output = args::get_output_from_file(args);
 
         auto tokens = lxr::lex(ctx.source_map.get_root_file(), ctx);
         auto ast = ast::parse(std::move(tokens), ctx);

@@ -5,11 +5,11 @@
 
 #include "fmt/core.h"
 
-Arguments parse_arguments(const std::span<const std::string_view> args) {
+args::Arguments args::parse_arguments(const std::span<const std::string_view> args) {
     if (args.size() < 2) {
         throw std::runtime_error("[Arguments Parser] Usage: act <input_path>");
     }
-    Arguments parsed_args = {
+    args::Arguments parsed_args = {
         .input_path = fs::path(args[1]),
         .output_path = fs::path(args[1]).replace_extension("ll")
     };
@@ -39,7 +39,7 @@ Arguments parse_arguments(const std::span<const std::string_view> args) {
     return parsed_args;
 }
 
-std::unique_ptr<std::istream> get_input_from_file(const Arguments& args) {
+std::unique_ptr<std::istream> args::get_input_from_file(const args::Arguments& args) {
     auto file =
         std::make_unique<std::ifstream>(args.input_path, std::ios::in | std::ios::binary);
     if (!file->is_open()) {
@@ -53,7 +53,7 @@ std::unique_ptr<std::istream> get_input_from_file(const Arguments& args) {
     return file;
 }
 
-std::unique_ptr<std::ostream> get_output_from_file(const Arguments& args) {
+std::unique_ptr<std::ostream> args::get_output_from_file(const args::Arguments& args) {
     auto file = std::make_unique<std::ofstream>(args.output_path);
 
     if (!file->is_open()) {

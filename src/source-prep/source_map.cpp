@@ -1,6 +1,6 @@
 #include "source_map.hpp"
 
-Option<SourceMap> SourceMap::from_args(const Arguments& args) {
+Option<SourceMap> SourceMap::from_args(const args::Arguments& args) {
     using namespace lib;
     auto source_file_opt = SourceFile::from_path(args.input_path);
     if (!source_file_opt.has_some()) { return option::none<SourceMap>(); }
