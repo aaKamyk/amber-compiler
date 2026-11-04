@@ -10,7 +10,9 @@
 
 Result<ReturnCode> run_compiler(const int argc, const char** argv) {
     try {
-        const auto args = parse_arguments(std::span(argv, static_cast<size_t>(argc)));
+        const auto args_arr = std::vector<std::string_view>{argv, argv + argc};
+        const auto args = parse_arguments(std::span{args_arr});
+
         auto source_map = SourceMap::from_args(args);
         CompilationContext ctx;
 

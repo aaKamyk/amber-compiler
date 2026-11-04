@@ -1,11 +1,11 @@
-#include <cstring>
+#include "args.hpp"
+
 #include <fstream>
 #include <memory>
 
-#include "args.hpp"
 #include "fmt/core.h"
 
-Arguments parse_arguments(const std::span<const char*> args) {
+Arguments parse_arguments(const std::span<const std::string_view> args) {
     if (args.size() < 2) {
         throw std::runtime_error("[Arguments Parser] Usage: act <input_path>");
     }
@@ -24,7 +24,7 @@ Arguments parse_arguments(const std::span<const char*> args) {
     }
 
     if (args.size() > 2) {
-        if (strcmp(args[2], "-o") != 0) {
+        if (args[2] != "-o") {
             throw std::runtime_error(
                 "[Arguments Parser] Unknown option: expected \'-o\'"
             );
