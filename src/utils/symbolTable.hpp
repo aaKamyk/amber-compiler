@@ -3,6 +3,7 @@
 #include <string>
 #include <unordered_map>
 
+#include "lib/option.hpp"
 #include "type.hpp"
 
 struct SymbolMetadata {
@@ -18,7 +19,7 @@ public:
 
     bool has_symbol(std::string_view symbol) const;
     void add_symbol(std::string_view name, SymbolMetadata data);
-    SymbolMetadata get_metadata(std::string_view name) const;
+    lib::option::Option<SymbolMetadata> get_metadata(std::string_view name) const;
 
 private:
     std::unordered_map<std::string, SymbolMetadata> name_to_info;
