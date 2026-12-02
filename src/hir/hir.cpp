@@ -462,7 +462,8 @@ std::unique_ptr<AtomIdentifier> hir::Hir::create_temporary_label(
 std::optional<std::string> hir::Hir::resolve_scope(const AtomIdentifier& atom) const {
     for (const auto& scope : std::views::reverse(m_active_scopes)) {
         if (scope.contains(atom.str())) {
-            return scope.get_unique_name(atom.str()).get();
+            return scope.get_unique_name(atom.str())
+                .expect("Expected name to exist in scope");
         }
     }
     return std::nullopt;
