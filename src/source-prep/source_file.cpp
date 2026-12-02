@@ -21,6 +21,7 @@ std::span<const std::byte> SourceFile::bytes() const {
 
 Option<std::string> SourceFile::get_string(const SourceSpan span) const {
     using namespace lib;
+
     const auto bytes = this->bytes();
 
     if (span.start + span.size >= this->size()) { return option::none<std::string>(); }

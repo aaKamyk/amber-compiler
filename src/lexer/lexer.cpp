@@ -230,13 +230,13 @@ std::size_t lxr::Lexer::get_block_comment_len() const {
 }
 
 Option<SourceSpan> lxr::Lexer::get_view(const std::size_t len) const {
-    using namespace lib;
+    using namespace lib::option;
 
     const std::size_t current = this->m_remaining.start;
     if (const std::size_t end = current + len; end >= this->m_source_file.size()) {
-        return option::none<SourceSpan>();
+        return none<SourceSpan>();
     }
-    return option::some(SourceSpan{.start = current, .size = len});
+    return some(SourceSpan{.start = current, .size = len});
 }
 
 TokenType lxr::Lexer::get_keyword(const std::string_view name) {
