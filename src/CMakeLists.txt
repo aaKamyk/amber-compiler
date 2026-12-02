@@ -34,12 +34,6 @@ target_include_directories(act_lib INTERFACE
 target_link_libraries(act_lib INTERFACE
         act_common
         act_driver
-        act_source_prep
-        act_lexer
-        act_parser
-        act_hir
-        act_utils
-        act_lir
 )
 
 # Declare main executable
