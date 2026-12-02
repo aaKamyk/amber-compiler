@@ -2,14 +2,15 @@
 
 #include <fstream>
 
-namespace option = lib::option;
 namespace fs = std::filesystem;
 
-using option::Option;
+using lib::option::Option;
 
 Option<SourceFile> SourceFile::from_path(const fs::path& path) {
+    using namespace lib::option;
+
     auto storage = SourceFile::load_file(path);
-    if (!storage.buffer) { return option::None; }
+    if (!storage.buffer) { return None; }
     auto lines = SourceFile::get_lines(storage);
 
     return Option{SourceFile{std::move(storage), std::move(lines)}};
@@ -20,25 +21,23 @@ std::span<const std::byte> SourceFile::bytes() const {
 }
 
 Option<std::string> SourceFile::get_string(const SourceSpan span) const {
-    using namespace lib;
+    using namespace lib::option;
 
     const auto bytes = this->bytes();
 
-    if (span.start + span.size >= this->size()) { return option::none<std::string>(); }
-    return option::some(
+    if (span.start + span.size >= this->size()) { return none<std::string>(); }
+    return some(
         std::string(reinterpret_cast<const char*>(&bytes[span.start]), span.size)
     );
 }
 
 Option<std::string_view> SourceFile::get_string_view(const SourceSpan span) const {
-    using namespace lib;
+    using namespace lib::option;
     const auto bytes = this->bytes();
 
-    if (span.start + span.size >= this->size()) {
-        return option::none<std::string_view>();
-    }
+    if (span.start + span.size >= this->size()) { return none<std::string_view>(); }
 
-    return Option<std::string_view>(
+    return some<std::string_view>(
         reinterpret_cast<const char*>(&bytes[span.start]), span.size
     );
 }
