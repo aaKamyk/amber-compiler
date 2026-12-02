@@ -1,6 +1,5 @@
-file(GLOB_RECURSE sources "*.cpp")
+file(GLOB sources CONFIGURE_DEPENDS "*.cpp")
 
-target_sources(act
-        PRIVATE
-        ${sources}
-)
+add_library(act_source_prep ${sources})
+
+target_link_libraries(act_source_prep PUBLIC act_common)
