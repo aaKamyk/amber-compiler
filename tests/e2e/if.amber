@@ -1,0 +1,12 @@
+fn main() -> void {
+    let x: i32 = 12;
+    if (x) {
+        return x;
+    } else {
+        return 2 * x;
+    }
+
+    /* TODO add exhaustiveness check to if statements
+     * TODO so compiler doesn't complain about missing return statement */
+    return 0;
+}

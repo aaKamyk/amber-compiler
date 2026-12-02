@@ -1,0 +1,8 @@
+fn foo(x: i32) -> i32 {
+    return x;
+}
+
+fn main() {
+    let x: i32 = 12;
+    foo(x);
+}

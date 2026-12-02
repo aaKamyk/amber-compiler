@@ -1,0 +1,6 @@
+fn main() -> void {
+    let x: i32 = 12;
+    let y: i32 = 12 + x;
+    let z: i8 = 12;
+    return;
+}
