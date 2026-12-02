@@ -1,5 +1,6 @@
 #include "source_file.hpp"
 
+#include <algorithm>
 #include <fstream>
 
 namespace fs = std::filesystem;
@@ -43,12 +44,12 @@ Option<std::string_view> SourceFile::get_string_view(const SourceSpan span) cons
 }
 
 SourceSpan SourceFile::enclosing_line(const SourceSpan span) const {
-    std::size_t i = 0;
-    for (; i < this->lines.size(); i++) {
-        if (this->lines[i].start > span.start) { break; }
-    }
+    if (this->lines.empty()) { return SourceSpan{.start = 0, .size = 0}; }
 
-    return this->lines[i - 1];
+    const auto it =
+        std::ranges::upper_bound(this->lines, span.start, {}, &SourceSpan::start);
+    lib::assert(it != this->lines.begin(), "Expect first line to have start index 0");
+    return *std::prev(it);
 }
 
 SourceFile::SourceFile(Slice<std::byte> buffer, std::vector<SourceSpan> lines)
