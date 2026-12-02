@@ -5,10 +5,12 @@
 
 #include "fmt/core.h"
 
-lib::Result<args::Arguments, args::ArgumentParseError> args::parse_arguments(
+using lib::result::Result;
+
+Result<args::Arguments, args::ArgumentParseError> args::parse_arguments(
     const std::span<const std::string_view> args
 ) {
-    using Result = lib::Result<Arguments, ArgumentParseError>;
+    using Result = Result<Arguments, ArgumentParseError>;
     if (args.size() < 2) {
         return Result::Err(
             {.kind = ArgumentParseErrorKind::INVALID_USAGE,

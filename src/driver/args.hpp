@@ -4,7 +4,6 @@
 #include <span>
 
 #include "lib/result.hpp"
-#include "utils/util.hpp"
 
 namespace fs = std::filesystem;
 
@@ -29,7 +28,7 @@ struct Arguments {
     fs::path output_path{fs::current_path() / "a.out"};
 };
 
-lib::Result<Arguments, ArgumentParseError> parse_arguments(
+lib::result::Result<Arguments, ArgumentParseError> parse_arguments(
     std::span<const std::string_view> args
 );
 std::unique_ptr<std::istream> get_input_from_file(const Arguments& args);
