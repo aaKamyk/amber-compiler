@@ -5,6 +5,8 @@
 
 #include "utils/context.hpp"
 
+using lib::option::Option;
+
 std::vector<Token> lxr::Lexer::lex() {
     while (true) {
         auto token = this->next_token();

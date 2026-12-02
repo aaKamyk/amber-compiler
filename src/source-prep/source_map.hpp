@@ -11,7 +11,7 @@ public:
         SourceSpan span;
     };
 
-    static Option<SourceMap> from_args(const args::Arguments& args);
+    static lib::option::Option<SourceMap> from_args(const args::Arguments& args);
 
     [[nodiscard]] const SourceFile& get_root_file() const;
     [[nodiscard]] fs::path get_root_file_path() const;

@@ -39,7 +39,7 @@ private:
     [[nodiscard]] std::size_t get_comment_len() const;
     [[nodiscard]] std::size_t get_block_comment_len() const;
 
-    [[nodiscard]] Option<SourceSpan> get_view(std::size_t len) const;
+    [[nodiscard]] lib::option::Option<SourceSpan> get_view(std::size_t len) const;
     [[nodiscard]] static TokenType get_keyword(std::string_view name);
     [[nodiscard]] static bool is_identifier_start(const int chr) {
         return std::isalpha(chr) != 0;

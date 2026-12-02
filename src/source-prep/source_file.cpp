@@ -2,7 +2,10 @@
 
 #include <fstream>
 
-using namespace lib;
+namespace option = lib::option;
+namespace fs = std::filesystem;
+
+using option::Option;
 
 Option<SourceFile> SourceFile::from_path(const fs::path& path) {
     auto storage = SourceFile::load_file(path);

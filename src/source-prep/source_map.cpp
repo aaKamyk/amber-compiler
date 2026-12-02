@@ -1,5 +1,7 @@
 #include "source_map.hpp"
 
+using lib::option::Option;
+
 Option<SourceMap> SourceMap::from_args(const args::Arguments& args) {
     using namespace lib;
     auto source_file_opt = SourceFile::from_path(args.input_path);
