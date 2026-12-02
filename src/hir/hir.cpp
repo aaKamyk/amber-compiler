@@ -9,7 +9,7 @@
 #include "utils/symbolTable.hpp"
 #include "utils/util.hpp"
 
-using namespace lib::option;
+using lib::option::Option;
 
 bool hir::Scope::contains(const std::string_view name) const {
     return symbols.contains(name.data());
@@ -20,6 +20,8 @@ void hir::Scope::add(std::string name, std::string unique_name) {
 }
 
 Option<std::string> hir::Scope::get_unique_name(const std::string_view name) const {
+    using namespace lib::option;
+
     if (symbols.contains(name.data())) { return some(symbols.at(name.data())); }
     return none<std::string>();
 }
