@@ -1073,3 +1073,7 @@ inline Result<void, E> Err(E err) {
 }
 
 }  // namespace cpp_result
+
+namespace lib {
+namespace result = cpp_result;
+}

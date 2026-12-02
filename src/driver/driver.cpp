@@ -3,13 +3,14 @@
 #include "args.hpp"
 #include "hir/hir.hpp"
 #include "lexer/lexer.hpp"
-#include "lib/result.hpp"
 #include "lir/lir.hpp"
 #include "parser/parser.hpp"
 #include "source-prep/source_map.hpp"
 
-lib::Result<ReturnCode, Error> run_compiler(const int argc, const char** argv) {
-    using Result = lib::Result<ReturnCode, Error>;
+using lib::result::Result;
+
+Result<ReturnCode, Error> run_compiler(const int argc, const char** argv) {
+    using Result = Result<ReturnCode, Error>;
 
     try {
         const auto args_arr = std::vector<std::string_view>{argv, argv + argc};
