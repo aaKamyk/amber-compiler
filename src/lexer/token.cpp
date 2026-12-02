@@ -70,11 +70,9 @@ std::string Token::to_string() const {
             return "";
         }
         default: {
-            if (const auto it = token_strings.find(this->type);
-                it != token_strings.end()) {
-                return it->second;
-            }
-            throw std::runtime_error("Unknown token type");
+            const auto it = token_strings.find(this->type);
+            lib::assert(it != token_strings.end(), "Expected valid token type");
+            return it->second;
         }
     }
 }
