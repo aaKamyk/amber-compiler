@@ -9,8 +9,7 @@
 #include "source-prep/source_map.hpp"
 
 lib::Result<ReturnCode, Error> run_compiler(const int argc, const char** argv) {
-    using namespace lib;
-    using Result = Result<ReturnCode, Error>;
+    using Result = lib::Result<ReturnCode, Error>;
 
     try {
         const auto args_arr = std::vector<std::string_view>{argv, argv + argc};
