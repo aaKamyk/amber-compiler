@@ -4,6 +4,8 @@
 #include <memory>
 #include <utility>
 
+#include "panic.hpp"
+
 namespace lib::option {
 
 struct NoneType {};
@@ -13,12 +15,6 @@ inline constexpr UnitType Unit{};
 
 inline constexpr auto BAD_ACCESS_MESSAGE = "called 'Option::unwrap()' on a 'None' value";
 
-struct BadOptionAccess : std::runtime_error {
-    explicit BadOptionAccess(const std::string& msg)
-        : runtime_error(msg) {}
-    explicit BadOptionAccess(const char* msg)
-        : runtime_error(msg) {}
-};
 template <typename>
 class Option;
 
@@ -47,7 +43,7 @@ public:
         requires OptionType<Derived, T>
     {
         auto& self = *static_cast<Derived*>(this);
-        if (!self.has_some()) { throw BadOptionAccess{message}; }
+        if (!self.has_some()) { lib::panic(message); }
 
         return self.take();
     }
@@ -56,7 +52,7 @@ public:
         requires OptionType<Derived, T>
     {
         auto& self = *static_cast<Derived*>(this);
-        if (!self.has_some()) { throw BadOptionAccess{BAD_ACCESS_MESSAGE}; }
+        if (!self.has_some()) { lib::panic(BAD_ACCESS_MESSAGE); }
 
         return self.take();
     }
@@ -476,17 +472,17 @@ public:
     [[nodiscard]] constexpr bool has_some() const noexcept { return this->m_has_some; }
 
     [[nodiscard]] constexpr T take() {
-        if (!this->has_some()) { throw BadOptionAccess{BAD_ACCESS_MESSAGE}; }
+        if (!this->has_some()) { lib::panic(BAD_ACCESS_MESSAGE); }
         return this->take_unchecked();
     }
 
     [[nodiscard]] constexpr T& get() & {
-        if (!this->has_some()) { throw BadOptionAccess{BAD_ACCESS_MESSAGE}; }
+        if (!this->has_some()) { lib::panic(BAD_ACCESS_MESSAGE); }
         return this->get_unchecked();
     }
 
     [[nodiscard]] constexpr const T& get() const& {
-        if (!this->has_some()) { throw BadOptionAccess{BAD_ACCESS_MESSAGE}; }
+        if (!this->has_some()) { lib::panic(BAD_ACCESS_MESSAGE); }
         return this->get_unchecked();
     }
 
