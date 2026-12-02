@@ -68,7 +68,8 @@ void lir::Lir::visit(hir::InstructionDiscard* instruction_discard) {
 
 void lir::Lir::visit(hir::InstructionAssignment* instruction_assignment) {
     if (!this->get_active_func()->has_variable(*instruction_assignment->identifier)) {
-        throw std::runtime_error("Use of undeclared variable");
+        /// TODO get rid of panic call
+        lib::panic("Use of undeclared variable");
     }
     const auto& var_info =
         this->get_active_func()->get_variable(*instruction_assignment->identifier);
@@ -390,7 +391,9 @@ std::unique_ptr<AtomIdentifier> lir::Lir::get_store_location(
         return std::make_unique<AtomIdentifier>(std::move(ptr_name));
     }
     if (this->get_active_func()->has_variable(*ident)) { return ident; }
-    throw std::runtime_error("Use of undeclared variable");
+
+    /// TODO get rid of panic call
+    lib::panic("Use of undeclared variable");
 }
 
 namespace {
