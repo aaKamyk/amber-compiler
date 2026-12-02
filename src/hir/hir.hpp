@@ -20,7 +20,7 @@ struct Scope {
 
     bool contains(std::string_view name) const;
     void add(std::string name, std::string unique_name);
-    std::string get_unique_name(std::string_view name) const;
+    lib::option::Option<std::string> get_unique_name(std::string_view name) const;
 };
 
 class Hir final : ast::NodeVisitor<type::TypeID>, ast::ExpressionVisitor {

@@ -9,6 +9,8 @@
 #include "utils/symbolTable.hpp"
 #include "utils/util.hpp"
 
+using namespace lib::option;
+
 bool hir::Scope::contains(const std::string_view name) const {
     return symbols.contains(name.data());
 }
@@ -17,9 +19,9 @@ void hir::Scope::add(std::string name, std::string unique_name) {
     this->symbols.insert({std::move(name), std::move(unique_name)});
 }
 
-std::string hir::Scope::get_unique_name(std::string_view name) const {
-    if (symbols.contains(name.data())) { return symbols.at(name.data()); }
-    throw std::out_of_range("Symbol not found");
+Option<std::string> hir::Scope::get_unique_name(const std::string_view name) const {
+    if (symbols.contains(name.data())) { return some(symbols.at(name.data())); }
+    return none<std::string>();
 }
 
 hir::Hir::Hir(ast::Program<type::TypeID> program, CompilationContext& ctx)
@@ -459,7 +461,9 @@ std::unique_ptr<AtomIdentifier> hir::Hir::create_temporary_label(
 
 std::optional<std::string> hir::Hir::resolve_scope(const AtomIdentifier& atom) const {
     for (const auto& scope : std::views::reverse(m_active_scopes)) {
-        if (scope.contains(atom.str())) { return scope.get_unique_name(atom.str()); }
+        if (scope.contains(atom.str())) {
+            return scope.get_unique_name(atom.str()).get();
+        }
     }
     return std::nullopt;
 }
