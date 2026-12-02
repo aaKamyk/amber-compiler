@@ -6,6 +6,14 @@
 #include "lib/option.hpp"
 #include "type.hpp"
 
+struct StringViewHash {
+    using is_transparent = void;
+
+    [[nodiscard]] std::size_t operator()(const std::string_view sv) const noexcept {
+        return std::hash<std::string_view>{}(sv);
+    }
+};
+
 struct SymbolMetadata {
     type::TypeID type{type::unit()};
     bool is_mut{false};
@@ -22,5 +30,6 @@ public:
     lib::option::Option<SymbolMetadata> get_metadata(std::string_view name) const;
 
 private:
-    std::unordered_map<std::string, SymbolMetadata> name_to_info;
+    std::unordered_map<std::string, SymbolMetadata, StringViewHash, std::equal_to<>>
+        name_to_info;
 };

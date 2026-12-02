@@ -12,7 +12,7 @@ std::string SymbolTable::get_unique_name(const std::string_view name) {
 }
 
 bool SymbolTable::has_symbol(const std::string_view symbol) const {
-    return name_to_info.contains(symbol.data());
+    return name_to_info.contains(symbol);
 }
 
 void SymbolTable::add_symbol(const std::string_view name, SymbolMetadata data) {
@@ -22,7 +22,7 @@ void SymbolTable::add_symbol(const std::string_view name, SymbolMetadata data) {
 Option<SymbolMetadata> SymbolTable::get_metadata(const std::string_view name) const {
     using namespace lib::option;
 
-    if (const auto it = name_to_info.find(name.data()); it != name_to_info.end()) {
+    if (const auto it = name_to_info.find(name); it != name_to_info.end()) {
         return some(it->second);
     }
     return None;
