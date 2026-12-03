@@ -51,6 +51,22 @@ private:
         expr->accept(this);
         if (m_current_expression) { expr = std::move(m_current_expression); }
     }
+
+    template <typename T>
+    static lib::option::Option<T> get_literal(const Expression* expression) {
+        using namespace lib::option;
+
+        if (const auto* atom_expression =
+                dynamic_cast<const AtomExpression*>(expression)) {
+            if (const auto* literal = dynamic_cast<const AtomIntegerLiteral*>(
+                    atom_expression->atom.get()
+                )) {
+                return some<T>(literal->value);
+            }
+        }
+
+        return None;
+    }
 };
 
 class CollectTypes final : Pass<type::ast::Type> {

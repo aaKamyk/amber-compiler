@@ -2,6 +2,7 @@
 
 #include <optional>
 
+#include "lib/assert.hpp"
 #include "parser/node.hpp"
 
 ast::Program<type::TypeID> ast::ConstantFold::run() {
@@ -57,60 +58,57 @@ void ast::ConstantFold::visit(ParenExpression* paren_expression) {
 }
 
 void ast::ConstantFold::visit(BinaryExpression* binary_expression) {
-    auto try_get_literal = []<typename T>(const Expression* expr) -> std::optional<T> {
-        if (const auto* atom_expr = dynamic_cast<const AtomExpression*>(expr)) {
-            if (const auto* lit =
-                    dynamic_cast<const AtomIntegerLiteral*>(atom_expr->atom.get())) {
-                return lit->value;
-            }
-        }
-        return std::nullopt;
-    };
-    auto evaluate =
-        []<typename T>(const T left, const T right, const BinaryOperator op) -> T {
-        /// TODO take care of overflow
+    using namespace lib::option;
+
+    auto evaluate = []<typename T>(
+                        const T left, const T right, const BinaryOperator op
+                    ) -> Option<T> {
         switch (op) {
             /// arithmetic operators
             case BinaryOperator::PLUS:
-                return left + right;
+                return some<T>(left + right);
             case BinaryOperator::MINUS:
-                return left - right;
+                return some<T>(left - right);
             case BinaryOperator::TIMES:
-                return left * right;
+                return some<T>(left * right);
             case BinaryOperator::DIVIDE:
-                if (right == 0) {
-                    throw std::logic_error("Compile-time division by zero");
-                }
-                return left / right;
+                if (right == 0) { return None; }
+                return some<T>(left / right);
+
             /// logical operators
             case BinaryOperator::EQUAL:
-                return left == right;
+                return some<T>(left == right);
             case BinaryOperator::NOT_EQUAL:
-                return left != right;
+                return some<T>(left != right);
             case BinaryOperator::LESS:
-                return left < right;
+                return some<T>(left < right);
             case BinaryOperator::LESS_EQUAL:
-                return left <= right;
+                return some<T>(left <= right);
             case BinaryOperator::GREATER:
-                return left > right;
+                return some<T>(left > right);
             case BinaryOperator::GREATER_EQUAL:
-                return left >= right;
-            default:
-                throw std::runtime_error("Unknown operator");
+                return some<T>(left >= right);
         }
+        lib::assert(false, "Expected op to be a valid ast::BinaryOperator variant");
+        return {};
     };
 
     this->pass(binary_expression->left);
     this->pass(binary_expression->right);
 
-    const auto left_val = try_get_literal.operator()<int>(binary_expression->left.get());
-    const auto right_val =
-        try_get_literal.operator()<int>(binary_expression->right.get());
-    if (left_val && right_val) {
-        int folded = evaluate(*left_val, *right_val, binary_expression->op);
-        m_current_expression = std::make_unique<AtomExpression>(
-            std::make_unique<AtomIntegerLiteral>(folded)
-        );
+    const auto left_val = ConstantFold::get_literal<int>(binary_expression->left.get());
+    const auto right_val = ConstantFold::get_literal<int>(binary_expression->right.get());
+    if (left_val.has_some() && right_val.has_some()) {
+        if (auto folded =
+                evaluate(left_val.get(), right_val.get(), binary_expression->op);
+            folded.has_some()) {
+            m_current_expression = std::make_unique<AtomExpression>(
+                std::make_unique<AtomIntegerLiteral>(folded.take())
+            );
+        } else {
+            /// TODO emit error for compile time division by 0
+            m_current_expression = nullptr;
+        }
     }
 }
 
@@ -137,7 +135,9 @@ void ast::CollectTypes::visit(
         .identifier = *function_declaration->name,
     };
 
-    type::TypeRegistry::instance().register_type(type::Type{function_type});
+    type::TypeRegistry::instance()
+        .register_type(type::Type{function_type})
+        .expect("TODO: duplicate function type declared");
 }
 
 void ast::CollectTypes::visit(StructDeclaration<type::ast::Type>* struct_declaration) {
@@ -146,7 +146,10 @@ void ast::CollectTypes::visit(StructDeclaration<type::ast::Type>* struct_declara
         .identifier = *struct_declaration->name,
         .fields = std::nullopt,
     };
-    type::TypeRegistry::instance().register_type(type::Type{struct_type});
+
+    type::TypeRegistry::instance()
+        .register_type(type::Type{struct_type})
+        .expect("TODO: duplicate structure declared");
 }
 
 ast::Program<type::TypeID> ast::ResolveTypes::run() {
