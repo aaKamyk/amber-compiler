@@ -56,7 +56,8 @@ void hir::Hir::visit(ast::AssignmentStatement<type::TypeID>* assignment_statemen
         );
         return;
     }
-    const auto [type, is_mut] = this->m_symbol_table.get_metadata(*unique_name);
+    const auto [type, is_mut] = this->m_symbol_table.get_metadata(*unique_name)
+                                    .expect("Expect name to exist in metadata mapping");
 
     this->translate(std::move(assignment_statement->expression));
     auto expr = this->get_last_expression();
@@ -475,11 +476,15 @@ type::TypeID hir::Hir::resolve_type(const Atom& atom) const {
     if (dynamic_cast<const AtomIntegerLiteral*>(&atom)) { return type::i32(); }
     if (dynamic_cast<const AtomBooleanLiteral*>(&atom)) { return type::boolean(); }
     const auto& ident = dynamic_cast<const AtomIdentifier&>(atom);
-    return this->m_symbol_table.get_metadata(ident.str()).type;
+    return this->m_symbol_table.get_metadata(ident.str())
+        .expect("Expect AtomIdentifier to have associated metadata")
+        .type;
 }
 
 type::TypeID hir::Hir::resolve_type(const std::string& ident) const {
-    return this->m_symbol_table.get_metadata(ident).type;
+    return this->m_symbol_table.get_metadata(ident)
+        .expect("Expect identifier to have associated metadata")
+        .type;
 }
 
 const hir::Scope& hir::Hir::current_scope() const {
