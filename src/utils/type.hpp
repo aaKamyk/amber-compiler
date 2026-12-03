@@ -11,6 +11,8 @@
 #include "atom.hpp"
 #include "fmt/base.h"
 #include "lib/meta.hpp"
+#include "lib/option.hpp"
+#include "lib/result.hpp"
 
 namespace type {
 
@@ -124,6 +126,8 @@ private:
     [[nodiscard]] bool same_as(const Pointer& p) const;
 };
 
+enum class TypeRegisterError { ALREADY_REGISTERED };
+
 class TypeRegistry {
 public:
     TypeRegistry(const TypeRegistry&) = delete;
@@ -132,12 +136,12 @@ public:
     TypeRegistry& operator=(TypeRegistry&&) = delete;
 
     static TypeRegistry& instance();
-    void register_type(Type type);
+    lib::result::Result<TypeID, TypeRegisterError> register_type(Type type);
     [[nodiscard]] const Type& get_type(TypeID id) const;
     [[nodiscard]] Type& get_type(TypeID id);
-    [[nodiscard]] TypeID get_type_id(const Type& type) const;
-    [[nodiscard]] TypeID get_type_id(std::string_view name) const;
-    [[nodiscard]] TypeID get_type_id(const ast::Type& type) const;
+    [[nodiscard]] lib::option::Option<TypeID> get_type_id(const Type& type) const;
+    [[nodiscard]] lib::option::Option<TypeID> get_type_id(std::string_view name) const;
+    [[nodiscard]] lib::option::Option<TypeID> get_type_id(const ast::Type& type) const;
     [[nodiscard]] std::vector<TypeID> type_ids() const;
 
     template <TypeVariantMember Type>

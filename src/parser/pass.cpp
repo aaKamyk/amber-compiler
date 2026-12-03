@@ -260,8 +260,9 @@ void ast::ResolveTypes::visit(
         this->transform<BlockStatement<type::TypeID>>(function_declaration->body.get());
 
     /// Obtain current registered function from type registry
-    const auto id =
-        type::TypeRegistry::instance().get_type_id(function_declaration->name->name);
+    const auto id = type::TypeRegistry::instance()
+                        .get_type_id(function_declaration->name->name)
+                        .expect("Expect type in resolve types pass to be registered");
     auto function_type =
         type::TypeRegistry::instance().get_type(id).get<type::Function>();
 
@@ -302,8 +303,9 @@ void ast::ResolveTypes::visit(StructDeclaration<type::ast::Type>* struct_declara
     }
 
     /// Obrain current registered struct from type registry
-    const auto id =
-        type::TypeRegistry::instance().get_type_id(struct_declaration->name->name);
+    const auto id = type::TypeRegistry::instance()
+                        .get_type_id(struct_declaration->name->name)
+                        .expect("Expect type in resolve types pass to be registered");
     auto struct_type = type::TypeRegistry::instance().get_type(id).get<type::Struct>();
 
     /// Fill out all the fields in the new type
@@ -334,5 +336,7 @@ void ast::ResolveTypes::visit(UnaryExpression* unary_expression) {}
 void ast::ResolveTypes::visit(CallExpression* call_expression) {}
 
 type::TypeID ast::ResolveTypes::resolve_type(const type::ast::Type& type) {
-    return type::TypeRegistry::instance().get_type_id(type);
+    return type::TypeRegistry::instance().get_type_id(type).expect(
+        "Expect type in resolve types pass to be registered"
+    );
 }

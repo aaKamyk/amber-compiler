@@ -3,9 +3,12 @@
 #include <algorithm>
 #include <map>
 #include <ranges>
-#include <stdexcept>
 
 #include "fmt/format.h"
+#include "lib/assert.hpp"
+
+using lib::option::Option;
+using lib::result::Result;
 
 std::string type::TypeID::get_name() const {
     const auto& type = TypeRegistry::instance().get_type(*this);
@@ -14,7 +17,58 @@ std::string type::TypeID::get_name() const {
     if (const auto* s = std::get_if<Struct>(&type)) { return s->identifier.str(); }
     if (const auto* a = std::get_if<Alias>(&type)) { return a->identifier.str(); }
     if (const auto* p = std::get_if<Pointer>(&type)) { return p->identifier.str(); }
-    throw std::logic_error("Invalid std::variant state");
+
+    lib::assert(false, "Expected type to be a valid variant state");
+    return {};
+}
+
+type::TypeID type::i8() noexcept {
+    static TypeID i8_id = TypeRegistry::instance()
+                              .get_type_id(Type{BuiltinType::I8})
+                              .expect("Expect 'i8' to be registered");
+    return i8_id;
+}
+
+type::TypeID type::i16() noexcept {
+    static TypeID i16_id = TypeRegistry::instance()
+                               .get_type_id(Type{BuiltinType::I16})
+                               .expect("Expect 'i16' to be registered");
+    return i16_id;
+}
+
+type::TypeID type::i32() noexcept {
+    static TypeID i32_id = TypeRegistry::instance()
+                               .get_type_id(Type{BuiltinType::I32})
+                               .expect("Expect 'i32' to be registered");
+    return i32_id;
+}
+
+type::TypeID type::i64() noexcept {
+    static TypeID i64_id = TypeRegistry::instance()
+                               .get_type_id(Type{BuiltinType::I64})
+                               .expect("Expect 'i64' to be registered");
+    return i64_id;
+}
+
+type::TypeID type::boolean() noexcept {
+    static TypeID bool_id = TypeRegistry::instance()
+                                .get_type_id(Type{BuiltinType::BOOLEAN})
+                                .expect("Expect 'bool' to be registered");
+    return bool_id;
+}
+
+type::TypeID type::unit() noexcept {
+    static TypeID void_id = TypeRegistry::instance()
+                                .get_type_id(Type{BuiltinType::UNIT})
+                                .expect("Expect 'unit' to be registered");
+    return void_id;
+}
+
+type::TypeID type::inferred() noexcept {
+    static TypeID auto_id = TypeRegistry::instance()
+                                .get_type_id(Type{BuiltinType::INFERRED})
+                                .expect("Expect 'auto' to be registered");
+    return auto_id;
 }
 
 std::string type::Function::to_string() const {
@@ -85,48 +139,53 @@ type::TypeRegistry& type::TypeRegistry::instance() {
     return instance;
 }
 
-void type::TypeRegistry::register_type(Type type) {
+Result<type::TypeID, type::TypeRegisterError> type::TypeRegistry::register_type(
+    Type type
+) {
+    using Result = Result<type::TypeID, type::TypeRegisterError>;
+
     if (std::ranges::find(this->types, type) != types.end()) {
-        throw std::runtime_error("Type already registered");
+        return Result::Err(TypeRegisterError::ALREADY_REGISTERED);
     }
-    types.emplace_back(std::move(type));
+
+    const auto& t = types.emplace_back(std::move(type));
+    return Result::Ok(
+        TypeRegistry::get_type_id(t).expect(
+            "Expect type to be registered by previous line"
+        )
+    );
 }
 
 const type::Type& type::TypeRegistry::get_type(const TypeID id) const {
-    if (id.id >= this->types.size()) {
-        throw std::runtime_error(fmt::format("Type not found, id: {}", id));
-    }
+    lib::assert(id.id >= this->types.size(), "Expected TypeID to be within bounds");
     return this->types[id.id];
 }
 
 type::Type& type::TypeRegistry::get_type(const TypeID id) {
-    if (id.id >= this->types.size()) {
-        throw std::runtime_error(fmt::format("Type not found id: {}", id));
-    }
+    lib::assert(id.id >= this->types.size(), "Expected TypeID to be within bounds");
     return this->types[id.id];
 }
 
-type::TypeID type::TypeRegistry::get_type_id(const Type& type) const {
-    const auto it = std::ranges::find(this->types, type);
-    if (it == this->types.end()) {
-        throw std::runtime_error(fmt::format("Type not found: {}", to_string(type)));
-    }
+Option<type::TypeID> type::TypeRegistry::get_type_id(const Type& type) const {
+    using namespace lib::option;
 
-    return TypeID(std::distance(this->types.begin(), it));
+    const auto it = std::ranges::find(this->types, type);
+    if (it == this->types.end()) { return None; }
+
+    return some(TypeID(std::distance(this->types.begin(), it)));
 }
 
-type::TypeID type::TypeRegistry::get_type_id(std::string_view name) const {
+Option<type::TypeID> type::TypeRegistry::get_type_id(std::string_view name) const {
+    using namespace lib::option;
+
     const auto it = std::ranges::find_if(this->types, [&name](const Type& t) -> bool {
         return t.to_string() == name;
     });
-
-    if (it == this->types.end()) {
-        throw std::runtime_error(fmt::format("Type not found: {}", name));
-    }
-    return TypeID(std::distance(this->types.begin(), it));
+    if (it == this->types.end()) { return None; }
+    return some(TypeID(std::distance(this->types.begin(), it)));
 }
 
-type::TypeID type::TypeRegistry::get_type_id(const ast::Type& type) const {
+Option<type::TypeID> type::TypeRegistry::get_type_id(const ast::Type& type) const {
     if (const auto* builtin_type = std::get_if<BuiltinType>(&type);
         builtin_type != nullptr) {
         return this->get_type_id(Type{*builtin_type});
@@ -147,52 +206,22 @@ std::vector<type::TypeID> type::TypeRegistry::type_ids() const {
 
 type::TypeRegistry::TypeRegistry() {
     /// Register builtin types
-    this->register_type(Type{BuiltinType::I8});
-    this->register_type(Type{BuiltinType::I16});
-    this->register_type(Type{BuiltinType::I32});
-    this->register_type(Type{BuiltinType::I64});
+    this->register_type(Type{BuiltinType::I8})
+        .expect("Expect to only register 'i8' once");
+    this->register_type(Type{BuiltinType::I16})
+        .expect("Expect to only register 'i16' once");
+    this->register_type(Type{BuiltinType::I32})
+        .expect("Expect to only register 'i32' once");
+    this->register_type(Type{BuiltinType::I64})
+        .expect("Expect to only register 'i64' once");
 
-    this->register_type(Type{BuiltinType::BOOLEAN});
+    this->register_type(Type{BuiltinType::BOOLEAN})
+        .expect("Expect to only register 'bool' once");
 
-    this->register_type(Type{BuiltinType::UNIT});
-    this->register_type(Type{BuiltinType::INFERRED});
-}
-
-type::TypeID type::i8() noexcept {
-    static TypeID i8_id = TypeRegistry::instance().get_type_id(Type{BuiltinType::I8});
-    return i8_id;
-}
-
-type::TypeID type::i16() noexcept {
-    static TypeID i16_id = TypeRegistry::instance().get_type_id(Type{BuiltinType::I16});
-    return i16_id;
-}
-
-type::TypeID type::i32() noexcept {
-    static TypeID i32_id = TypeRegistry::instance().get_type_id(Type{BuiltinType::I32});
-    return i32_id;
-}
-
-type::TypeID type::i64() noexcept {
-    static TypeID i64_id = TypeRegistry::instance().get_type_id(Type{BuiltinType::I64});
-    return i64_id;
-}
-
-type::TypeID type::boolean() noexcept {
-    static TypeID bool_id =
-        TypeRegistry::instance().get_type_id(Type{BuiltinType::BOOLEAN});
-    return bool_id;
-}
-
-type::TypeID type::unit() noexcept {
-    static TypeID void_id = TypeRegistry::instance().get_type_id(Type{BuiltinType::UNIT});
-    return void_id;
-}
-
-type::TypeID type::inferred() noexcept {
-    static TypeID auto_id =
-        TypeRegistry::instance().get_type_id(Type{BuiltinType::INFERRED});
-    return auto_id;
+    this->register_type(Type{BuiltinType::UNIT})
+        .expect("Expect to only register 'unit' once");
+    this->register_type(Type{BuiltinType::INFERRED})
+        .expect("Expect to only register 'auto' once");
 }
 
 std::string type::to_string(const Type& type) {
@@ -211,7 +240,10 @@ std::string type::to_string(const BuiltinType type) {
         {type::BuiltinType::INFERRED, "auto"},
     };
     // clang-format on
-    if (!type_strings.contains(type)) { throw std::runtime_error("Unknown type"); }
+
+    lib::assert(
+        type_strings.contains(type), "Expected type to be a valid BuiltinType variant"
+    );
     return type_strings.at(type);
 }
 

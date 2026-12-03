@@ -417,8 +417,9 @@ void hir::Hir::visit(ast::UnaryExpression* unary_expression) {
 void hir::Hir::visit(ast::CallExpression* call_expression) {
     auto call_expr = std::make_unique<CallExpression>();
 
-    const auto function_id =
-        type::TypeRegistry::instance().get_type_id(call_expression->function->name);
+    const auto function_id = type::TypeRegistry::instance()
+                                 .get_type_id(call_expression->function->name)
+                                 .expect("Expected function in hir to be registered");
     const auto function_type =
         type::TypeRegistry::instance().get_type(function_id).get<type::Function>();
 
