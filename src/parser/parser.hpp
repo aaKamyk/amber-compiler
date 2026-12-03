@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "lexer/token.hpp"
+#include "lib/parse.hpp"
 #include "node.hpp"
 #include "utils/context.hpp"
 
@@ -187,16 +188,17 @@ struct ast::NodeParser<AtomIntegerLiteral> {
     static std::unique_ptr<AtomIntegerLiteral> parse(Parser& ctx) {
         const auto token = ctx.peek();
         if (!ctx.expect(TokenType::INTEGER_LITERAL)) { return nullptr; }
-        try {
-            return std::make_unique<AtomIntegerLiteral>(
-                std::stol(std::get<std::string>(token.data))
-            );
-        } catch (const std::out_of_range& _) {
+
+        const auto value = lib::parse<std::int64_t>(std::get<std::string>(token.data));
+
+        if (!value.has_some()) {
             ctx.add_error(
                 "Invalid integer literal: \'" + token.to_string() + '\'', false
             );
             return nullptr;
         }
+
+        return std::make_unique<AtomIntegerLiteral>(value.get());
     }
 };
 
