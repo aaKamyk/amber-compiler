@@ -31,7 +31,11 @@ struct Arguments {
 lib::result::Result<Arguments, ArgumentParseError> parse_arguments(
     std::span<const std::string_view> args
 );
-std::unique_ptr<std::istream> get_input_from_file(const Arguments& args);
-std::unique_ptr<std::ostream> get_output_from_file(const Arguments& args);
+lib::result::Result<std::unique_ptr<std::istream>, std::string> get_input_from_file(
+    const Arguments& args
+);
+lib::result::Result<std::unique_ptr<std::ostream>, std::string> get_output_from_file(
+    const Arguments& args
+);
 
 }  // namespace args

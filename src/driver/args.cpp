@@ -4,6 +4,7 @@
 #include <memory>
 
 #include "fmt/core.h"
+#include "lib/panic.hpp"
 
 using lib::result::Result;
 
@@ -54,25 +55,32 @@ Result<args::Arguments, args::ArgumentParseError> args::parse_arguments(
     return Result::Ok(std::move(parsed_args));
 }
 
-std::unique_ptr<std::istream> args::get_input_from_file(const args::Arguments& args) {
+Result<std::unique_ptr<std::istream>, std::string> args::get_input_from_file(
+    const args::Arguments& args
+) {
+    using Result = Result<std::unique_ptr<std::istream>, std::string>;
+
     auto file =
         std::make_unique<std::ifstream>(args.input_path, std::ios::in | std::ios::binary);
     if (!file->is_open()) {
-        throw std::runtime_error(
+        return Result::Err(
             fmt::format(
                 "[Arguments Parser] Could not open input file: {}",
                 args.input_path.string()
             )
         );
     }
-    return file;
+    return Result::Ok(std::move(file));
 }
 
-std::unique_ptr<std::ostream> args::get_output_from_file(const args::Arguments& args) {
+lib::result::Result<std::unique_ptr<std::ostream>, std::string>
+args::get_output_from_file(const args::Arguments& args) {
+    using Result = Result<std::unique_ptr<std::ostream>, std::string>;
+
     auto file = std::make_unique<std::ofstream>(args.output_path);
 
     if (!file->is_open()) {
-        throw std::runtime_error(
+        return Result::Err(
             fmt::format(
                 "[Arguments Parser] Could not open output file: {}",
                 args.output_path.string()
@@ -80,5 +88,5 @@ std::unique_ptr<std::ostream> args::get_output_from_file(const args::Arguments& 
         );
     }
 
-    return file;
+    return Result::Ok(std::move(file));
 }

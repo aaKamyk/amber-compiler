@@ -27,7 +27,11 @@ Result<ReturnCode, Error> run_compiler(const int argc, const char** argv) {
             return Result::Err({"Could not initialize source map"});
         }
         ctx.source_map = std::move(source_map).unwrap();
-        const auto output = args::get_output_from_file(args);
+        auto output_result = args::get_output_from_file(args);
+        if (!output_result.is_ok()) {
+            return Result::Err({.message = output_result.unwrap_err()});
+        }
+        const auto output = std::move(output_result.unwrap());
 
         auto tokens = lxr::lex(ctx.source_map.get_root_file(), ctx);
         auto ast = ast::parse(std::move(tokens), ctx);
