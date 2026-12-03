@@ -157,12 +157,12 @@ Result<type::TypeID, type::TypeRegisterError> type::TypeRegistry::register_type(
 }
 
 const type::Type& type::TypeRegistry::get_type(const TypeID id) const {
-    lib::assert(id.id >= this->types.size(), "Expected TypeID to be within bounds");
+    lib::assert(id.id < this->types.size(), "Expected TypeID to be within bounds");
     return this->types[id.id];
 }
 
 type::Type& type::TypeRegistry::get_type(const TypeID id) {
-    lib::assert(id.id >= this->types.size(), "Expected TypeID to be within bounds");
+    lib::assert(id.id < this->types.size(), "Expected TypeID to be within bounds");
     return this->types[id.id];
 }
 
