@@ -5,7 +5,8 @@
 
 namespace lib {
 
-[[noreturn]] inline void panic(const char* message) {
+[[noreturn]]
+inline void panic(const char* message) {
     std::fputs(message, stderr);
     std::fputc('\n', stderr);
     std::abort();
