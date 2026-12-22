@@ -20,7 +20,7 @@ struct BasicBlock {
     [[nodiscard]] bool is_valid() const;
     [[nodiscard]] bool empty() const;
 
-    [[nodiscard]] const std::string& get_label() const;
+    [[nodiscard]] lib::option::Option<std::string_view> get_label() const;
 };
 
 struct VariableInfo {

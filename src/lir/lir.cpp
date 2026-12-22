@@ -417,7 +417,8 @@ struct LirPrinter final : lir::InstructionVisitor {
     }
 
     void print(const std::unique_ptr<lir::BasicBlock>& bb) {
-        fmt::println(this->out, "{}:", bb->get_label());
+        auto label_name = bb->get_label().unwrap_or("<unknown>");
+        fmt::println(this->out, "{}:", label_name);
         for (const auto& instr : bb->instructions) {
             fmt::print(this->out, "    ");
             instr->accept(this);

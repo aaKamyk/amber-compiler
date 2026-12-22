@@ -26,7 +26,11 @@ bool lir::ValidateBlocks::FunctionValidator::validate() {
 
 void lir::ValidateBlocks::FunctionValidator::collect_labels() {
     for (const auto& bb : func.blocks) {
-        if (bb->has_label()) { labels.push_back(bb->get_label()); }
+        if (bb->has_label()) {
+            auto name =
+                std::string{bb->get_label().expect("Has label by previous check")};
+            labels.emplace_back(std::move(name));
+        }
     }
 }
 
@@ -34,7 +38,7 @@ bool lir::ValidateBlocks::FunctionValidator::validate_block(const BasicBlock& bb
     auto valid{true};
     const bool has_label = bb.has_label();
     const std::string diagnostic_message = fmt::format(
-        "Block {} in function {}", has_label ? bb.get_label() : "", func.get_name()
+        "Block {} in function {}", bb.get_label().unwrap_or("<unnamed>"), func.get_name()
     );
     // label check
     if (!has_label) {

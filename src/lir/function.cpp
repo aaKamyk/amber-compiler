@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include "lib/assert.hpp"
+
 namespace lir {
 
 void BasicBlock::add(std::unique_ptr<Instruction> instruction) {
@@ -26,9 +28,9 @@ bool BasicBlock::empty() const {
     return this->instructions.empty();
 }
 
-const std::string& BasicBlock::get_label() const {
-    if (!this->label) { throw std::runtime_error("Basic block does not have a label"); }
-    return this->label->name;
+lib::option::Option<std::string_view> BasicBlock::get_label() const {
+    if (!this->label) { return lib::option::None; }
+    return lib::option::some(std::string_view{this->label->name});
 }
 
 VariableInfo VariableInfo::from_argument(const hir::FunctionParameter& arg) {
