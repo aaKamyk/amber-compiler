@@ -3,6 +3,8 @@
 #include <iostream>
 #include <map>
 
+#include "lib/assert.hpp"
+
 std::string to_string(const lir::BinaryIntegerOperator op) {
     static const std::map<lir::BinaryIntegerOperator, const char*> mapping = {
         {lir::BinaryIntegerOperator::ADD, "add"},
@@ -13,8 +15,9 @@ std::string to_string(const lir::BinaryIntegerOperator op) {
         {lir::BinaryIntegerOperator::UREM, "urem"},
         {lir::BinaryIntegerOperator::SREM, "srem"},
     };
-    if (mapping.contains(op)) { return mapping.at(op); }
-    throw std::invalid_argument("Unknown binary integer operator");
+
+    lib::assert(mapping.contains(op));
+    return mapping.at(op);
 }
 
 std::string to_string(const lir::BinaryFloatingPointOperator op) {
@@ -25,8 +28,9 @@ std::string to_string(const lir::BinaryFloatingPointOperator op) {
         {lir::BinaryFloatingPointOperator::FVID, "fdiv"},
         {lir::BinaryFloatingPointOperator::FREM, "frem"},
     };
-    if (mapping.contains(op)) { return mapping.at(op); }
-    throw std::invalid_argument("Unknown binary floating point operator");
+
+    lib::assert(mapping.contains(op));
+    return mapping.at(op);
 }
 
 std::string to_string(const lir::BinaryBitwiseOperator op) {
@@ -38,8 +42,9 @@ std::string to_string(const lir::BinaryBitwiseOperator op) {
         {lir::BinaryBitwiseOperator::OR, "or"},
         {lir::BinaryBitwiseOperator::XOR, "xor"},
     };
-    if (mapping.contains(op)) { return mapping.at(op); }
-    throw std::invalid_argument("Unknown binary bitwise operator");
+
+    lib::assert(mapping.contains(op));
+    return mapping.at(op);
 }
 
 std::string to_string(const lir::IntegerComparisonOperator op) {
@@ -55,8 +60,9 @@ std::string to_string(const lir::IntegerComparisonOperator op) {
         {lir::IntegerComparisonOperator::SLT, "slt"},
         {lir::IntegerComparisonOperator::SLE, "sle"},
     };
-    if (mapping.contains(op)) { return mapping.at(op); }
-    throw std::invalid_argument("Unknown integer comparison operator");
+
+    lib::assert(mapping.contains(op));
+    return mapping.at(op);
 }
 
 std::string to_string(const lir::FloatingPointComparisonOperator op) {
@@ -78,6 +84,7 @@ std::string to_string(const lir::FloatingPointComparisonOperator op) {
         {lir::FloatingPointComparisonOperator::UNO, "uno"},
         {lir::FloatingPointComparisonOperator::TRUE, "true"},
     };
-    if (mapping.contains(op)) { return mapping.at(op); }
-    throw std::invalid_argument("Unknown integer comparison operator");
+
+    lib::assert(mapping.contains(op));
+    return mapping.at(op);
 }
