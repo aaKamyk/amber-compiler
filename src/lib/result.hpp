@@ -1,3 +1,5 @@
+// Patched for project use
+
 // clang-format off
 /**
  * @mainpage cpp_result
