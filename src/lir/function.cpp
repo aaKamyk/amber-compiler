@@ -60,9 +60,7 @@ void FunctionDefinition::append(BasicBlock basic_block) {
 }
 
 void FunctionDefinition::append(std::unique_ptr<Instruction> instruction) const {
-    if (this->empty()) {
-        throw std::runtime_error("Appending instruction with no basic blocks available");
-    }
+    lib::assert(!this->empty(), "Appending instruction with no basic blocks available");
     this->current_block().add(std::move(instruction));
 }
 
@@ -104,7 +102,8 @@ VariableInfo& FunctionDefinition::get_variable(const AtomIdentifier& ident) {
         found != this->variables.end()) {
         return *found;
     }
-    throw std::runtime_error("Trying to get metadata of undeclared variable");
+
+    lib::panic("Trying to get metadata of undeclared variable");
 }
 
 }  // namespace lir
