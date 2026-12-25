@@ -4,11 +4,16 @@
 #include <map>
 #include <ranges>
 
+#include "fmt/format.h"
+
 using lib::option::Option;
 
 std::string SymbolTable::get_unique_name(const std::string_view name) {
-    static std::map<std::string, size_t> usages;
-    return std::string(name) + '.' + std::to_string(usages[name.data()]++);
+    static std::map<std::string, size_t, std::less<>> usages;
+
+    auto it = usages.find(name);
+    if (it == usages.end()) { it = usages.emplace(std::string{name}, 0).first; }
+    return fmt::format("{}.{}", name, it->second);
 }
 
 bool SymbolTable::has_symbol(const std::string_view symbol) const {
