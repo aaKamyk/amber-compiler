@@ -19,7 +19,6 @@ struct SourceSpan {
     std::size_t start;
     std::size_t size;
 
-    constexpr void advance(const std::size_t n) { this->start += n; }
     [[nodiscard]] constexpr SourceSpan subspan(
         const std::size_t offset, const std::size_t len
     ) const {
