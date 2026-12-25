@@ -191,7 +191,7 @@ int lxr::Lexer::previous() const {
 }
 
 void lxr::Lexer::consume(const size_t n) {
-    this->m_remaining.advance(n);
+    this->m_remaining = this->m_remaining.subspan(n, SourceSpan::until_end);
 }
 
 size_t lxr::Lexer::get_digit_len() const {
@@ -232,11 +232,11 @@ std::size_t lxr::Lexer::get_block_comment_len() const {
 Option<SourceSpan> lxr::Lexer::get_view(const std::size_t len) const {
     using namespace lib::option;
 
-    const std::size_t current = this->m_remaining.start;
-    if (const std::size_t end = current + len; end >= this->m_source_file.size()) {
+    if (const std::size_t remaining = this->m_remaining.size; len > remaining) {
         return none<SourceSpan>();
     }
-    return some(SourceSpan{.start = current, .size = len});
+
+    return some(this->m_remaining.subspan(0, len));
 }
 
 TokenType lxr::Lexer::get_keyword(const std::string_view name) {
