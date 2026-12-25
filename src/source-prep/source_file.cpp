@@ -25,8 +25,7 @@ Option<std::string> SourceFile::get_string(const SourceSpan span) const {
     using namespace lib::option;
 
     const auto bytes = this->bytes();
-
-    if (span.start + span.size > this->size()) { return None; }
+    if (span.size == 0 || span.start + span.size > this->size()) { return None; }
     return some(
         std::string{reinterpret_cast<const char*>(&bytes[span.start]), span.size}
     );
@@ -36,8 +35,7 @@ Option<std::string_view> SourceFile::get_string_view(const SourceSpan span) cons
     using namespace lib::option;
     const auto bytes = this->bytes();
 
-    if (span.start + span.size > this->size()) { return None; }
-
+    if (span.start == 0 || span.start + span.size > this->size()) { return None; }
     return some<std::string_view>(
         reinterpret_cast<const char*>(&bytes[span.start]), span.size
     );
