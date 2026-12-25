@@ -28,7 +28,7 @@ Option<lir::Type> lir::type_from(const type::TypeID type) {
         return some(Type{.data = it->second});
     }
 
-    return some(Type{.data = PrimitiveType::VOID});
+    return None;
 }
 
 lir::PointerType::PointerType(const PointerType& other)
