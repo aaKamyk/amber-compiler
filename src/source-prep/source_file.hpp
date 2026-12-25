@@ -29,7 +29,7 @@ struct SourceSpan {
         return SourceSpan{.start = this->start + offset, .size = len};
     }
     [[nodiscard]] constexpr SourceSpan subspan(
-        const std::size_t offset, const EndSentinel&
+        const std::size_t offset, EndSentinel
     ) const {
         lib::assert(offset <= this->size, "offset goes past the end of span");
         return SourceSpan{.start = this->start + offset, .size = this->size - offset};
