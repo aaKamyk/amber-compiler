@@ -17,13 +17,10 @@ std::vector<Token> lxr::Lexer::lex() {
 }
 
 Token lxr::Lexer::next_token() {
-    const auto first_char = this->peek();
-    if (first_char == EOF) { return this->consume_token(TokenType::TOKEN_EOF); }
-
-    switch (first_char) {
+    switch (const int first_char = this->peek()) {
         // --- whitespace & eof ---
         case EOF:
-            return this->consume_token(TokenType::TOKEN_EOF);
+            return this->consume_token(TokenType::TOKEN_EOF, std::monostate{}, 0);
         case '\r':
         case '\n':
             return this->consume_token(TokenType::WHITESPACE);
