@@ -281,17 +281,32 @@ void lir::Lir::visit(hir::TerminalExpression* terminal_expression) {
 }
 
 void lir::Lir::visit(hir::CallExpression* call_expression) {
+    const auto function_id = type::TypeRegistry::instance()
+                                 .get_type_id(call_expression->callee->name)
+                                 .expect("Expected callee to be registered");
+    const auto function_type =
+        type::TypeRegistry::instance().get_type(function_id).get<type::Function>();
+    lib::assert(
+        call_expression->arguments.size() == function_type.parameters.size(),
+        "Argument count mismatch"
+    );
+
     auto call_instruction = std::make_unique<CallInstruction>();
 
-    std::unique_ptr<AtomIdentifier> result_ident =
+    std::unique_ptr<AtomIdentifier> result_identifier =
         this->m_discard_value  ? nullptr
         : this->m_target_value ? this->get_target_value()
                                : Lir::get_temporary_identifier("t");
-    call_instruction->result = result_ident != nullptr ? result_ident->clone() : nullptr;
+    call_instruction->result =
+        result_identifier != nullptr ? result_identifier->clone() : nullptr;
     call_instruction->callee = std::move(call_expression->callee);
-    for (auto& arg : call_expression->arguments) {
+    for (auto [arg, param] :
+         std::views::zip(call_expression->arguments, function_type.parameters)) {
+        auto argument_type =
+            type_from(param).expect("Expect HIR parameter to lower to LIR");
         call_instruction->arguments.push_back(
-            {this->ensure_value(std::move(arg)), PrimitiveType::I32}
+            {.value = this->ensure_value(std::move(arg)),
+             .type = std::move(argument_type)}
         );
     }
 
@@ -300,7 +315,7 @@ void lir::Lir::visit(hir::CallExpression* call_expression) {
             .expect("TODO: expect hir call expression to yield valid type");
 
     this->get_active_func()->append(std::move(call_instruction));
-    if (!this->m_discard_value) { this->set_last_value(std::move(result_ident)); }
+    if (!this->m_discard_value) { this->set_last_value(std::move(result_identifier)); }
 }
 
 void lir::Lir::set_active_func(FunctionDefinition* f) {
