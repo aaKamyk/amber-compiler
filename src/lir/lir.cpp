@@ -67,6 +67,7 @@ void lir::Lir::visit(hir::Label* label) {
 void lir::Lir::visit(hir::InstructionDiscard* instruction_discard) {
     this->m_discard_value = true;
     instruction_discard->expression->accept(this);
+    this->m_discard_value = false;
 }
 
 void lir::Lir::visit(hir::InstructionAssignment* instruction_assignment) {
