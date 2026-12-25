@@ -1,7 +1,6 @@
 #include "type.hpp"
 
 #include <map>
-#include <stdexcept>
 
 #include "fmt/format.h"
 
@@ -112,7 +111,9 @@ std::string to_string(const lir::PrimitiveType type) {
         {lir::PrimitiveType::VOID, "void"}
 
     };
-    if (!type_strings.contains(type)) { lib::panic("Expect type to be a valid lir::PrimitiveType enumeration"); }
+    if (!type_strings.contains(type)) {
+        lib::panic("Expect type to be a valid lir::PrimitiveType enumeration");
+    }
     return type_strings.at(type);
 }
 

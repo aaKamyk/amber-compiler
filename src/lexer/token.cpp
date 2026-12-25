@@ -1,7 +1,6 @@
 #include "token.hpp"
 
 #include <map>
-#include <stdexcept>
 
 std::string Token::to_string() const {
     std::map<TokenType, const char*> token_strings = {
