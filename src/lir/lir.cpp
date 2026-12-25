@@ -320,7 +320,7 @@ std::unique_ptr<AtomIdentifier> lir::Lir::get_temporary_identifier(
 
 void lir::Lir::allocate_parameter(const VariableInfo& info) const {
     if (info.kind != VariableInfo::Kind::PARAMETER) {
-        throw std::logic_error("Attempting to allocate parameter on a non-parameter");
+        lib::panic("Attempting to allocate parameter on a non-parameter");
     }
     std::string ptr_name = info.identifier.name + ".addr";
 
@@ -371,7 +371,7 @@ std::unique_ptr<AtomIdentifier> lir::Lir::ensure_value(
         return load_dest;
     }
     if (!this->get_active_func()->has_variable(*identifier)) {
-        throw std::runtime_error("Use of undeclared variable");
+        lib::panic("Use of undeclared variable");
     }
     /// load variable value
     if (const auto& var_info = this->get_active_func()->get_variable(*identifier);

@@ -26,7 +26,7 @@ ast::Program<type::ast::Type> ast::Parser::parse() {
 
 void ast::Parser::consume(const size_t n) {
     if (const size_t tokens_left = m_tokens.size() - m_current_token; n > tokens_left) {
-        throw std::runtime_error("Attempted to consume more tokens that available");
+        lib::panic("Attempted to consume more tokens that available");
     }
     m_current_token += n;
 }
@@ -49,7 +49,7 @@ void ast::Parser::restore(const size_t index) {
 
 Token ast::Parser::peek(const size_t offset) const {
     if (m_current_token + offset >= m_tokens.size()) {
-        throw std::runtime_error("Attempted to peek past available tokens");
+        lib::panic("Attempted to peek past available tokens");
     }
     return m_tokens[m_current_token + offset];
 }

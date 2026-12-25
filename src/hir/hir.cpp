@@ -324,7 +324,7 @@ void hir::Hir::visit(ast::AtomExpression* atom_expression) {
     if (const auto* ident =
             dynamic_cast<const AtomIdentifier*>(atom_expression->atom.get())) {
         auto unique_name = this->resolve_scope(*ident);
-        if (!unique_name) { throw std::runtime_error("Usage of undeclared identifier"); }
+        if (!unique_name) { lib::panic("Usage of undeclared identifier"); }
         auto type = this->resolve_type(*unique_name);
         auto expr = std::make_unique<TerminalExpression>(
             type, std::make_unique<AtomIdentifier>(std::move(*unique_name))
