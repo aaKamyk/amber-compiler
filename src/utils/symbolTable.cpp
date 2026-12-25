@@ -16,7 +16,7 @@ bool SymbolTable::has_symbol(const std::string_view symbol) const {
 }
 
 void SymbolTable::add_symbol(const std::string_view name, SymbolMetadata data) {
-    this->name_to_info.insert({name.data(), data});
+    this->name_to_info.emplace(name, data);
 }
 
 Option<SymbolMetadata> SymbolTable::get_metadata(const std::string_view name) const {
