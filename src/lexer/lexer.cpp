@@ -68,7 +68,9 @@ Token lxr::Lexer::next_token() {
         // --- logical operators ---
         case '>': {
             if (peek(1) == '=') {
-                return this->consume_token(TokenType::GREATER_THAN, std::monostate{}, 2);
+                return this->consume_token(
+                    TokenType::GREATER_EQUAL_THAN, std::monostate{}, 2
+                );
             }
             return this->consume_token(TokenType::GREATER_THAN);
         }
