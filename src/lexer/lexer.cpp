@@ -169,9 +169,11 @@ Token lxr::Lexer::block_comment_token() {
 
     this->consume(2);
     const auto block_comment_len = this->get_block_comment_length();
-    return this->consume_token(
-        TokenType::BLOCK_COMMENT, std::monostate{}, block_comment_len
+    const auto token = this->consume_token(
+        TokenType::BLOCK_COMMENT, std::monostate{}, block_comment_len - 2
     );
+    this->consume(2);
+    return token;
 }
 
 int lxr::Lexer::peek(const size_t offset) const {
