@@ -13,6 +13,9 @@ struct Slice {
 };
 
 struct SourceSpan {
+    struct EndSentinel {};
+    constexpr static EndSentinel until_end{};
+
     std::size_t start;
     std::size_t size;
 
@@ -20,8 +23,14 @@ struct SourceSpan {
     [[nodiscard]] constexpr SourceSpan subspan(
         const std::size_t offset, const std::size_t len
     ) const {
-        lib::assert(offset + len < this->size, "offset + len goes past the end of span");
+        lib::assert(offset + len <= this->size, "offset + len goes past the end of span");
         return SourceSpan{.start = this->start + offset, .size = len};
+    }
+    [[nodiscard]] constexpr SourceSpan subspan(
+        const std::size_t offset, const EndSentinel&
+    ) const {
+        lib::assert(offset <= this->size, "offset goes past the end of span");
+        return SourceSpan{.start = this->start + offset, .size = this->size - offset};
     }
 };
 
