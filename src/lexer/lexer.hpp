@@ -36,8 +36,8 @@ private:
     [[nodiscard]] std::size_t get_digit_len() const;
     [[nodiscard]] std::size_t get_whitespace_len() const;
     [[nodiscard]] std::size_t get_identifier_len() const;
-    [[nodiscard]] std::size_t get_comment_len() const;
-    [[nodiscard]] std::size_t get_block_comment_len() const;
+    [[nodiscard]] std::size_t get_comment_length() const;
+    [[nodiscard]] std::size_t get_block_comment_length() const;
 
     [[nodiscard]] lib::option::Option<SourceSpan> get_view(std::size_t len) const;
     [[nodiscard]] static TokenType get_keyword(std::string_view name);

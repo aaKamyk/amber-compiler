@@ -160,7 +160,7 @@ Token lxr::Lexer::comment_token() {
     lib::assert(this->current() == '/' && this->next() == '/');
 
     this->consume(2);
-    const auto comment_len = this->get_comment_len();
+    const auto comment_len = this->get_comment_length();
     return this->consume_token(TokenType::COMMENT, std::monostate{}, comment_len);
 }
 
@@ -168,7 +168,7 @@ Token lxr::Lexer::block_comment_token() {
     lib::assert(this->peek(0) == '/' && this->peek(1) == '*');
 
     this->consume(2);
-    const auto block_comment_len = this->get_block_comment_len();
+    const auto block_comment_len = this->get_block_comment_length();
     return this->consume_token(
         TokenType::BLOCK_COMMENT, std::monostate{}, block_comment_len
     );
@@ -212,22 +212,23 @@ size_t lxr::Lexer::get_identifier_len() const {
     return identifier_len;
 }
 
-size_t lxr::Lexer::get_comment_len() const {
-    std::size_t comment_len = 0;
-    while (this->peek(comment_len) != '\r' && this->peek(comment_len) != '\n' &&
-           this->peek(comment_len) != EOF) {
-        comment_len++;
+size_t lxr::Lexer::get_comment_length() const {
+    std::size_t length = 0;
+    while (this->peek(length) != '\r' && this->peek(length) != '\n' &&
+           this->peek(length) != EOF) {
+        length++;
     }
-    return comment_len;
+    return length;
 }
 
-std::size_t lxr::Lexer::get_block_comment_len() const {
-    std::size_t block_comment_len = 0;
-    while (this->peek(block_comment_len) != '*' && this->peek(block_comment_len) != EOF) {
-        block_comment_len++;
-        if (this->peek(block_comment_len) == '/') { break; }
+std::size_t lxr::Lexer::get_block_comment_length() const {
+    std::size_t length = 0;
+    const int ch = this->peek(length);
+    while (ch != EOF) {
+        if (ch == '*' && this->peek(length + 1) == '/') { return length + 2; }
+        length++;
     }
-    return block_comment_len;
+    return length;
 }
 
 Option<SourceSpan> lxr::Lexer::get_view(const std::size_t len) const {
