@@ -81,7 +81,7 @@ struct Struct {
 
     [[nodiscard]] std::string to_string() const;
 
-    [[nodiscard]] bool is_opaque() const { return this->fields.has_value(); }
+    [[nodiscard]] bool is_opaque() const { return !this->fields.has_value(); }
 };
 
 struct Alias {
