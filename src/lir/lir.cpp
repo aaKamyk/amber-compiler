@@ -30,7 +30,10 @@ lir::Program lir::Lir::translate() {
         std::ranges::transform(
             fields.value_or(std::vector<type::StructField>{}),
             std::back_inserter(lir_fields), [](const type::StructField& field) {
-                return std::make_unique<Type>(type_from(field.type));
+                return std::make_unique<Type>(
+                    type_from(field.type)
+                        .expect("TODO: expect hir struct field types to be validated")
+                );
             }
         );
 
@@ -93,7 +96,9 @@ void lir::Lir::visit(hir::InstructionReturn* instruction_return) {
     auto instruction = std::make_unique<ReturnInstruction>();
 
     if (instruction_return->value) {
-        instruction->type = type_from(instruction_return->value->result_type);
+        instruction->type =
+            type_from(instruction_return->value->result_type)
+                .expect("TODO expect hir return expression to be validated");
         instruction->value =
             this->ensure_value(std::move(instruction_return->value->value));
     } else {
@@ -128,7 +133,8 @@ void lir::Lir::visit(
     this->get_active_func()->variables.emplace_back(
         VariableInfo{
             .identifier = *instruction_variable_declaration->identifier,
-            .type = type_from(instruction_variable_declaration->type),
+            .type = type_from(instruction_variable_declaration->type)
+                        .expect("TODO: expect hir variable type to be validated"),
             .kind = instruction_variable_declaration->is_temporary
                         ? VariableInfo::Kind::HIR_TEMPORARY
                         : VariableInfo::Kind::LOCAL
@@ -139,6 +145,7 @@ void lir::Lir::visit(
     auto instruction_alloca = std::make_unique<AllocaInstruction>(
         std::move(instruction_variable_declaration->identifier),
         type_from(instruction_variable_declaration->type)
+            .unwrap()  // Safe by previous check
     );
 
     this->get_active_func()->append(std::move(instruction_alloca));
@@ -149,7 +156,9 @@ void lir::Lir::visit(
 ) {
     FunctionDefinition function;
 
-    function.return_type = type_from(instruction_function_declaration->return_type);
+    function.return_type =
+        type_from(instruction_function_declaration->return_type)
+            .expect("TODO: expect hir function return type to be validated");
     function.name = std::move(instruction_function_declaration->name);
 
     const auto& args = instruction_function_declaration->parameters;
@@ -192,7 +201,9 @@ void lir::Lir::visit(hir::BinaryExpression* binary_expression) {
     binary_instruction->result = result_ident->clone();
     binary_instruction->lhs = this->ensure_value(std::move(binary_expression->left));
     binary_instruction->rhs = this->ensure_value(std::move(binary_expression->right));
-    binary_instruction->operand_type = type_from(binary_expression->result_type);
+    binary_instruction->operand_type =
+        type_from(binary_expression->result_type)
+            .expect("TODO: expect hir binary expression to yield valid type");
     binary_instruction->op = mapping.at(binary_expression->op);
 
     this->get_active_func()->append(std::move(binary_instruction));
@@ -209,7 +220,9 @@ void lir::Lir::visit(hir::UnaryExpression* unary_expression) {
     negation_instruction->result = result_ident->clone();
     negation_instruction->lhs = std::make_unique<AtomIntegerLiteral>(0ull);
     negation_instruction->rhs = this->ensure_value(std::move(unary_expression->operand));
-    negation_instruction->operand_type = type_from(unary_expression->result_type);
+    negation_instruction->operand_type =
+        type_from(unary_expression->result_type)
+            .expect("TODO: expect hir unary expression to yield valid type");
     negation_instruction->op = lir::BinaryIntegerOperator::SUB;
 
     this->get_active_func()->append(std::move(negation_instruction));
@@ -281,7 +294,9 @@ void lir::Lir::visit(hir::CallExpression* call_expression) {
         );
     }
 
-    call_instruction->type = type_from(call_expression->result_type);
+    call_instruction->type =
+        type_from(call_expression->result_type)
+            .expect("TODO: expect hir call expression to yield valid type");
 
     this->get_active_func()->append(std::move(call_instruction));
     if (!this->m_discard_value) { this->set_last_value(std::move(result_ident)); }

@@ -26,7 +26,7 @@ enum class PrimitiveType : uint8_t {
     VOID
 };
 
-Type type_from(type::TypeID);
+lib::option::Option<Type> type_from(type::TypeID);
 
 struct PointerType {
     std::unique_ptr<Type> underlying{nullptr};

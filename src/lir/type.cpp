@@ -5,7 +5,10 @@
 
 #include "fmt/format.h"
 
-lir::Type lir::type_from(const type::TypeID type) {
+using lib::option::Option;
+
+Option<lir::Type> lir::type_from(const type::TypeID type) {
+    using namespace lib::option;
     // clang-format off
     static const std::map<type::TypeID, PrimitiveType> mapping = {
         {type::i64(), PrimitiveType::I64},
@@ -16,21 +19,17 @@ lir::Type lir::type_from(const type::TypeID type) {
         {type::unit(), PrimitiveType::VOID},
     };
     // clang-format on
-    if (mapping.contains(type)) { return Type{mapping.at(type)}; }
+    if (mapping.contains(type)) { return some(Type{mapping.at(type)}); }
 
     if (const auto& full_type = type::TypeRegistry::instance().get_type(type);
         full_type.is<type::Struct>()) {
         const auto it = TypeRegistry::definitions.find(full_type.to_string());
-        if (it == TypeRegistry::definitions.end()) {
-            throw std::runtime_error(
-                fmt::format("Unknown type: {}", full_type.to_string())
-            );
-        }
+        if (it == TypeRegistry::definitions.end()) { return None; }
 
-        return Type{.data = it->second};
+        return some(Type{.data = it->second});
     }
 
-    return Type{.data = PrimitiveType::VOID};
+    return some(Type{.data = PrimitiveType::VOID});
 }
 
 lir::PointerType::PointerType(const PointerType& other)
@@ -82,7 +81,7 @@ lir::StructureType& lir::TypeRegistry::get_definition(std::string_view name) {
         if (strct_name == name) { return strct; }
     }
 
-    throw std::runtime_error(fmt::format("Unknown type: {}", name));
+    lib::panic(fmt::format("Unknown type: {}", name).c_str());
 }
 
 void lir::TypeRegistry::register_struct(type::Struct struct_type) {
@@ -91,7 +90,7 @@ void lir::TypeRegistry::register_struct(type::Struct struct_type) {
         auto transformed =
             struct_type.fields.value() |
             std::views::transform([](auto&& struct_field) -> std::unique_ptr<Type> {
-                return std::make_unique<Type>(type_from(struct_field.type));
+                return std::make_unique<Type>(type_from(struct_field.type).unwrap());
             });
         fields.assign(transformed.begin(), transformed.end());
     }
@@ -113,7 +112,7 @@ std::string to_string(const lir::PrimitiveType type) {
         {lir::PrimitiveType::VOID, "void"}
 
     };
-    if (!type_strings.contains(type)) { throw std::runtime_error("Unknown type"); }
+    if (!type_strings.contains(type)) { lib::panic("Expect type to be a valid lir::PrimitiveType enumeration"); }
     return type_strings.at(type);
 }
 

@@ -36,7 +36,7 @@ lib::option::Option<std::string_view> BasicBlock::get_label() const {
 VariableInfo VariableInfo::from_argument(const hir::FunctionParameter& arg) {
     return {
         .identifier = std::move(*arg.name),
-        .type = type_from(arg.type),
+        .type = type_from(arg.type).expect("TODO: Expect hir type to be validated"),
         .kind = Kind::PARAMETER
     };
 }
