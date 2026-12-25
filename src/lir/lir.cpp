@@ -75,10 +75,10 @@ void lir::Lir::visit(hir::InstructionAssignment* instruction_assignment) {
         /// TODO get rid of panic call
         lib::panic("Use of undeclared variable");
     }
-    const auto& var_info =
+    const auto& variable_info =
         this->get_active_func()->get_variable(*instruction_assignment->identifier);
 
-    if (var_info.kind == VariableInfo::Kind::HIR_TEMPORARY) {
+    if (variable_info.kind == VariableInfo::Kind::HIR_TEMPORARY) {
         this->set_target_value(std::move(instruction_assignment->identifier));
         instruction_assignment->value->accept(this);
     } else {
@@ -87,7 +87,7 @@ void lir::Lir::visit(hir::InstructionAssignment* instruction_assignment) {
         instruction_store->value = this->get_last_value();
         instruction_store->destination =
             this->get_store_location(std::move(instruction_assignment->identifier));
-        instruction_store->type = Type{PrimitiveType::I32};
+        instruction_store->type = variable_info.type;
 
         this->get_active_func()->append(std::move(instruction_store));
     }
