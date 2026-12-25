@@ -165,7 +165,7 @@ void hir::Hir::visit(ast::IfStatement<type::TypeID>* if_statement) {
 }
 
 void hir::Hir::visit(ast::WhileStatement<type::TypeID>* while_statement) {
-    auto cond_branch = std::make_unique<InstructionBranchConditional>();
+    auto conditional_branch = std::make_unique<InstructionBranchConditional>();
     auto while_cond = this->create_temporary_identifier("while_cond");
     auto while_body = this->create_temporary_identifier("while_body");
 
@@ -182,32 +182,33 @@ void hir::Hir::visit(ast::WhileStatement<type::TypeID>* while_statement) {
     /// If expression is a comparison keep it as is else reduce to an atom
     if (auto comparison_expr =
             dynamic_unique_cast<ComparisonExpression>(condition_expression)) {
-        cond_branch->condition = std::move(comparison_expr);
+        conditional_branch->condition = std::move(comparison_expr);
     } else {
         /// Ensure the expression is an atom expression
         auto atom = [&]() -> std::unique_ptr<Atom> {
-            if (auto* terminal_expr =
+            if (auto* terminal_expression =
                     dynamic_cast<TerminalExpression*>(condition_expression.get())) {
-                return std::move(terminal_expr->value);
+                return std::move(terminal_expression->value);
             }
-            /// TODO change the default type
-            auto cond_var = this->create_temporary_declaration("cond", type::i32());
-            auto instr_assign = std::make_unique<InstructionAssignment>(
-                cond_var->clone(), std::move(condition_expression)
+            auto condition_variable = this->create_temporary_declaration(
+                "cond", condition_expression->result_type
             );
-            this->append_to_active_func(std::move(instr_assign));
-            return cond_var;
+            auto instruction_assignment = std::make_unique<InstructionAssignment>(
+                condition_variable->clone(), std::move(condition_expression)
+            );
+            this->append_to_active_func(std::move(instruction_assignment));
+            return condition_variable;
         }();
-        cond_branch->condition = std::make_unique<ComparisonExpression>(
+        conditional_branch->condition = std::make_unique<ComparisonExpression>(
             type::boolean(), ComparisonOperator::NOT_EQUAL, std::move(atom),
             std::make_unique<AtomIntegerLiteral>(0ull)
         );
     }
     /// append conditional branch
     auto while_end = this->create_temporary_identifier("while_end");
-    cond_branch->true_case = std::move(while_body);
-    cond_branch->false_case = while_end->clone();
-    this->append_to_active_func(std::move(cond_branch));
+    conditional_branch->true_case = std::move(while_body);
+    conditional_branch->false_case = while_end->clone();
+    this->append_to_active_func(std::move(conditional_branch));
     this->append_to_active_func(std::make_unique<Label>(std::move(while_end)));
 }
 
