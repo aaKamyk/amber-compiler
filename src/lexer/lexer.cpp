@@ -157,7 +157,7 @@ Token lxr::Lexer::consume_token(
 }
 
 Token lxr::Lexer::comment_token() {
-    lib::assert(this->peek(0) == '/' && this->peek(1) == '/');
+    lib::assert(this->current() == '/' && this->next() == '/');
 
     this->consume(2);
     const auto comment_len = this->get_comment_len();
@@ -214,7 +214,8 @@ size_t lxr::Lexer::get_identifier_len() const {
 
 size_t lxr::Lexer::get_comment_len() const {
     std::size_t comment_len = 0;
-    while (this->peek(comment_len) != '\r' && this->peek(comment_len) != '\n') {
+    while (this->peek(comment_len) != '\r' && this->peek(comment_len) != '\n' &&
+           this->peek(comment_len) != EOF) {
         comment_len++;
     }
     return comment_len;
@@ -222,8 +223,9 @@ size_t lxr::Lexer::get_comment_len() const {
 
 std::size_t lxr::Lexer::get_block_comment_len() const {
     std::size_t block_comment_len = 0;
-    while (this->peek(block_comment_len) != '*' && this->peek(block_comment_len) != '/') {
+    while (this->peek(block_comment_len) != '*' && this->peek(block_comment_len) != EOF) {
         block_comment_len++;
+        if (this->peek(block_comment_len) == '/') { break; }
     }
     return block_comment_len;
 }
