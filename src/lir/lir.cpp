@@ -231,20 +231,6 @@ void lir::Lir::visit(hir::UnaryExpression* unary_expression) {
 }
 
 void lir::Lir::visit(hir::ComparisonExpression* comparison_expression) {
-    static auto get_type = [this](Atom* atom) -> lir::Type {
-        if (dynamic_cast<AtomIntegerLiteral*>(atom)) {
-            return Type{.data = PrimitiveType::I32};
-        }
-        if (dynamic_cast<AtomBooleanLiteral*>(atom)) {
-            return Type{.data = PrimitiveType::I1};
-        }
-        if (const auto* ident = dynamic_cast<AtomIdentifier*>(atom)) {
-            return this->get_active_func()->get_variable(*ident).type;
-        }
-
-        return lir::Type{PrimitiveType::VOID};
-    };
-
     static const std::map<hir::ComparisonOperator, lir::IntegerComparisonOperator>
         mapping = {
             {hir::ComparisonOperator::EQUAL, lir::IntegerComparisonOperator::EQ},
@@ -260,7 +246,7 @@ void lir::Lir::visit(hir::ComparisonExpression* comparison_expression) {
                              : Lir::get_temporary_identifier("t");
 
     /// TODO ensure both sides are of same type
-    const auto compared_types = get_type(comparison_expression->left.get());
+    const auto compared_types = this->get_atom_type(comparison_expression->left.get());
 
     /// Fill out comparison instruction
     auto comparison_instruction = std::make_unique<IntegerComparisonInstruction>();
@@ -425,6 +411,20 @@ std::unique_ptr<AtomIdentifier> lir::Lir::get_store_location(
 
     /// TODO get rid of panic call
     lib::panic("Use of undeclared variable");
+}
+
+lir::Type lir::Lir::get_atom_type(Atom* atom) const {
+    if (dynamic_cast<AtomIntegerLiteral*>(atom)) {
+        return Type{.data = PrimitiveType::I32};
+    }
+    if (dynamic_cast<AtomBooleanLiteral*>(atom)) {
+        return Type{.data = PrimitiveType::I1};
+    }
+    if (const auto* ident = dynamic_cast<AtomIdentifier*>(atom)) {
+        return this->get_active_func()->get_variable(*ident).type;
+    }
+
+    return Type{.data = PrimitiveType::VOID};
 }
 
 namespace {

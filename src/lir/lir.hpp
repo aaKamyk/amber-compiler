@@ -49,9 +49,11 @@ public:
     );
     std::unique_ptr<Atom> get_last_value();
     std::unique_ptr<AtomIdentifier> get_target_value();
+    [[nodiscard]]
     std::unique_ptr<AtomIdentifier> get_store_location(
         std::unique_ptr<AtomIdentifier> ident
     ) const;
+    Type get_atom_type(Atom* atom) const;
 
     hir::Program m_program;
     Program m_lir_program;
