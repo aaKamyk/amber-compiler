@@ -1,6 +1,7 @@
 #include "source_file.hpp"
 
 #include <algorithm>
+#include <cstring>
 #include <fstream>
 
 namespace fs = std::filesystem;
@@ -12,6 +13,16 @@ Option<SourceFile> SourceFile::from_path(const fs::path& path) {
 
     auto storage = SourceFile::load_file(path);
     if (!storage.buffer) { return None; }
+    auto lines = SourceFile::get_lines(storage);
+
+    return Option{SourceFile{std::move(storage), std::move(lines)}};
+}
+
+Option<SourceFile> SourceFile::from_string(const std::string_view string) {
+    using namespace lib::option;
+
+    if (string.empty()) { return None; }
+    auto storage = SourceFile::load_string(string);
     auto lines = SourceFile::get_lines(storage);
 
     return Option{SourceFile{std::move(storage), std::move(lines)}};
@@ -69,6 +80,15 @@ Slice<std::byte> SourceFile::load_file(const fs::path& path) {
         )) {
         return {.buffer = nullptr, .size = 0ull};
     }
+
+    return {.buffer = std::move(buffer), .size = size};
+}
+
+Slice<std::byte> SourceFile::load_string(const std::string_view string) {
+    const auto size = string.size();
+    auto buffer = std::make_unique<std::byte[]>(size);
+
+    std::memcpy(buffer.get(), string.data(), size);
 
     return {.buffer = std::move(buffer), .size = size};
 }

@@ -39,6 +39,7 @@ struct SourceSpan {
 class SourceFile {
 public:
     static lib::option::Option<SourceFile> from_path(const std::filesystem::path& path);
+    static lib::option::Option<SourceFile> from_string(std::string_view string);
 
     SourceFile(SourceFile&& other) = default;
     SourceFile(const SourceFile&) = delete;
@@ -56,6 +57,7 @@ private:
     explicit SourceFile(Slice<std::byte> buffer, std::vector<SourceSpan> lines);
 
     static Slice<std::byte> load_file(const std::filesystem::path& path);
+    static Slice<std::byte> load_string(std::string_view string);
     static std::vector<SourceSpan> get_lines(const Slice<std::byte>& buffer);
 
     Slice<std::byte> storage;
