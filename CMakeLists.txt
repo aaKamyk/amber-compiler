@@ -6,3 +6,8 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_subdirectory(src)
+
+include(CTest)
+if (BUILD_TESTING)
+    add_subdirectory(tests)
+endif ()

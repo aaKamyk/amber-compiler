@@ -1,4 +1,0 @@
-#ifndef ACT_ACT_TEST_HPP
-#define ACT_ACT_TEST_HPP
-
-#endif //ACT_ACT_TEST_HPP
