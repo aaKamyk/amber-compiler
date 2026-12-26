@@ -573,7 +573,7 @@ public:
 };
 
 template <>
-class Option<void> : detail::OptionEmptyImpl<void> {
+class Option<void> : public detail::OptionEmptyImpl<void> {
     using detail::OptionEmptyImpl<void>::OptionEmptyImpl;
 };
 
