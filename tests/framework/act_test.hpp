@@ -41,4 +41,18 @@ bool expect_eq(
     return true;
 }
 
+inline bool expect_true(
+    const bool condition, const std::string_view message = "",
+    const std::source_location location = std::source_location::current()
+) {
+    if (!condition) {
+        current_failures()++;
+        fmt::println(std::cerr, "[FAIL]: {}", message);
+        fmt::println(std::cerr, "{}:{} ", location.file_name(), location.line());
+        current_failures()++;
+        return false;
+    }
+    return true;
+}
+
 }  // namespace act_test
