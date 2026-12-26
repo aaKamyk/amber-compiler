@@ -39,6 +39,23 @@ inline constexpr bool is_option_v = is_option<T>::value;
 template <typename T, typename Derived>
 class OptionImpl {
 public:
+    // Comparison operator
+    [[nodiscard]] friend constexpr bool operator==(
+        const Derived& lhs, const Derived& rhs
+    ) noexcept(noexcept(std::declval<const T&>() == std::declval<const T&>()))
+        requires std::equality_comparable<T>
+    {
+        if (lhs.has_some() != rhs.has_some()) { return false; }
+        return !lhs.has_some() || lhs.get() == rhs.get();
+    }
+
+    // Comparison overload with NoneType
+    [[nodiscard]] friend constexpr bool operator==(
+        const Derived& lhs, NoneType
+    ) noexcept {
+        return !lhs.has_some();
+    }
+
     [[nodiscard]] constexpr T expect(const char* message) &&
         requires OptionType<Derived, T>
     {
@@ -336,6 +353,14 @@ protected:
 template <typename>
 class OptionEmptyImpl {
 public:
+    [[nodiscard]] constexpr bool operator==(const OptionEmptyImpl& other) const noexcept {
+        return this->m_has_some == other.m_has_some;
+    }
+
+    [[nodiscard]] constexpr bool operator==(NoneType) const noexcept {
+        return !this->m_has_some;
+    }
+
     [[nodiscard]] constexpr bool has_some() const noexcept { return this->m_has_some; }
 
 private:
