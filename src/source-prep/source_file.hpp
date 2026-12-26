@@ -23,7 +23,7 @@ struct SourceSpan {
         const std::size_t offset, const std::size_t len
     ) const {
         lib::assert(
-            offset <= this->size && offset <= this->size - len,
+            offset <= this->size && len <= this->size - offset,
             "offset + len goes past the end of span"
         );
         return SourceSpan{.start = this->start + offset, .size = len};
