@@ -25,7 +25,7 @@ void register_test(std::string name, std::function<void()> function);
 
 template <typename TActual, typename TExpected>
 bool expect_eq(
-    const TActual& actual, const TExpected& expected, const std::string& message = "",
+    const TActual& actual, const TExpected& expected, const std::string_view message = "",
     const std::source_location location = std::source_location::current()
 ) {
     if (actual != expected) {
