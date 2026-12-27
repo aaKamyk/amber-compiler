@@ -161,7 +161,15 @@ Token lxr::Lexer::comment_token() {
 
     this->consume(2);
     const auto comment_len = this->get_comment_length();
-    return this->consume_token(TokenType::COMMENT, std::monostate{}, comment_len);
+    const auto comment_span =
+        this->get_view(comment_len)
+            .expect("Lexer::get_comment_length always returns a valid length");
+    auto comment_data =
+        this->m_options.m_keep_comments
+            ? TokenData{this->m_source_file.get_string(comment_span)
+                            .expect("Lexer::get_view returns a safe span")}
+            : std::monostate{};
+    return this->consume_token(TokenType::COMMENT, std::move(comment_data), comment_len);
 }
 
 Token lxr::Lexer::block_comment_token() {
@@ -169,8 +177,19 @@ Token lxr::Lexer::block_comment_token() {
 
     this->consume(2);
     const auto block_comment_len = this->get_block_comment_length();
+    const auto block_comment_span =
+        this->get_view(block_comment_len - 2)
+            .expect(
+                "Lexer::get_block_comment_length always returns a valid length that "
+                "includes the trailing `*/`"
+            );
+    auto block_comment_data =
+        this->m_options.m_keep_comments
+            ? TokenData{this->m_source_file.get_string(block_comment_span)
+                            .expect("Lexer::get_view returns a safe span")}
+            : std::monostate{};
     const auto token = this->consume_token(
-        TokenType::BLOCK_COMMENT, std::monostate{}, block_comment_len - 2
+        TokenType::BLOCK_COMMENT, std::move(block_comment_data), block_comment_len - 2
     );
     this->consume(2);
     return token;
