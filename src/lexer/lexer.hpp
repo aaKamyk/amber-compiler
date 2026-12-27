@@ -1,18 +1,19 @@
 #pragma once
 
-#include <array>
-#include <optional>
-#include <variant>
 #include <vector>
 
+#include "lex_options.hpp"
 #include "token.hpp"
 #include "utils/context.hpp"
 
 namespace lxr {
 class Lexer {
 public:
-    explicit Lexer(const SourceFile& input, CompilationContext& context)
-        : m_source_file(input), m_ctx(context) {
+    explicit Lexer(
+        const SourceFile& input, CompilationContext& context,
+        const LexOptions options = {}
+    )
+        : m_source_file(input), m_ctx(context), m_options(options) {
         this->m_remaining = {.start = 0, .size = m_source_file.size()};
     }
 
@@ -51,9 +52,9 @@ private:
     const SourceFile& m_source_file;
     SourceSpan m_remaining{};
     CompilationContext& m_ctx;
+    LexOptions m_options{};
 };
 
-std::vector<Token> lex(const SourceFile& input, CompilationContext& ctx);
 constexpr bool Lexer::is_identifier_start(const int chr) {
     return std::isalpha(chr) != 0;
 }
@@ -74,4 +75,7 @@ constexpr bool Lexer::is_digit(const int chr) {
     return std::isdigit(chr) != 0;
 }
 
+std::vector<Token> lex(
+    const SourceFile& input, CompilationContext& ctx, lxr::LexOptions options = {}
+);
 }  // namespace lxr

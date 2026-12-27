@@ -32,7 +32,7 @@ Result<ReturnCode, Error> run_compiler(const int argc, const char** argv) {
     }
     const auto output = std::move(output_result.unwrap());
 
-    auto tokens = lxr::lex(ctx.source_map.get_root_file(), ctx);
+    auto tokens = lxr::lex(ctx.source_map.get_root_file(), ctx, lxr::LexOptions::quiet());
     auto ast = ast::parse(std::move(tokens), ctx);
     auto hir = hir::translate(std::move(ast), ctx);
     const auto lir = lir::translate(std::move(hir), ctx);

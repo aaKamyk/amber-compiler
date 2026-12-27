@@ -271,7 +271,9 @@ TokenType lxr::Lexer::get_keyword(const std::string_view name) {
     return keywords.at(name);
 }
 
-std::vector<Token> lxr::lex(const SourceFile& input, CompilationContext& ctx) {
-    Lexer lexer(input, ctx);
+std::vector<Token> lxr::lex(
+    const SourceFile& input, CompilationContext& ctx, const LexOptions options
+) {
+    Lexer lexer{input, ctx, options};
     return lexer.lex();
 }
