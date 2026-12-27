@@ -41,21 +41,11 @@ private:
 
     [[nodiscard]] lib::option::Option<SourceSpan> get_view(std::size_t len) const;
     [[nodiscard]] static TokenType get_keyword(std::string_view name);
-    [[nodiscard]] static bool is_identifier_start(const int chr) {
-        return std::isalpha(chr) != 0;
-    }
-    [[nodiscard]] static constexpr bool is_identifier_char(const int chr) {
-        return std::isalnum(chr) != 0 || chr == '_';
-    }
-    [[nodiscard]] static constexpr bool is_whitespace_char(const int chr) {
-        return chr == ' ' || chr == '\t';
-    }
-    [[nodiscard]] static constexpr bool is_vertical_whitespace_char(const int chr) {
-        return chr == '\n' || chr == '\r';
-    }
-    [[nodiscard]] static constexpr bool is_digit(const int chr) {
-        return std::isdigit(chr) != 0;
-    }
+    [[nodiscard]] static constexpr bool is_identifier_start(int chr);
+    [[nodiscard]] static constexpr bool is_identifier_char(int chr);
+    [[nodiscard]] static constexpr bool is_whitespace_char(int chr);
+    [[nodiscard]] static constexpr bool is_vertical_whitespace_char(int chr);
+    [[nodiscard]] static constexpr bool is_digit(int chr);
 
     std::vector<Token> m_tokens;
     const SourceFile& m_source_file;
@@ -64,4 +54,24 @@ private:
 };
 
 std::vector<Token> lex(const SourceFile& input, CompilationContext& ctx);
+constexpr bool Lexer::is_identifier_start(const int chr) {
+    return std::isalpha(chr) != 0;
+}
+
+constexpr bool Lexer::is_identifier_char(const int chr) {
+    return std::isalnum(chr) != 0 || chr == '_';
+}
+
+constexpr bool Lexer::is_whitespace_char(const int chr) {
+    return chr == ' ' || chr == '\t';
+}
+
+constexpr bool Lexer::is_vertical_whitespace_char(const int chr) {
+    return chr == '\n' || chr == '\r';
+}
+
+constexpr bool Lexer::is_digit(const int chr) {
+    return std::isdigit(chr) != 0;
+}
+
 }  // namespace lxr
