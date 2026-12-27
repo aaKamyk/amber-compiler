@@ -196,8 +196,8 @@ void lxr::Lexer::consume(const size_t n) {
 }
 
 void lxr::Lexer::append_or_ignore(Token token) {
-    if (this->m_options.keep_comments == false && token.is_comment()) { return; }
-    if (this->m_options.keep_whitespace == false && token.is_whitespace()) { return; }
+    if (this->m_options.m_keep_comments == false && token.is_comment()) { return; }
+    if (this->m_options.m_keep_whitespace == false && token.is_whitespace()) { return; }
     this->m_tokens.emplace_back(std::move(token));
 }
 
