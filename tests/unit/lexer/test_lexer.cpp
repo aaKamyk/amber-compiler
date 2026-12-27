@@ -27,15 +27,23 @@ static void test_lex_empty_string() {
 
 static void test_lex_keyword() {
     constexpr std::string_view input =
-        R"(if iffy return returns true false i8 i16 i32 i64 bool void)";
+        R"(if iffy else lse while whi fn let lets struct return returns true false i8 i16 i32 i64 bool void)";
     constexpr std::array output = {
-        TokenType::IF,   TokenType::IDENTIFIER, TokenType::RETURN, TokenType::IDENTIFIER,
-        TokenType::TRUE, TokenType::FALSE,      TokenType::I8,     TokenType::I16,
-        TokenType::I32,  TokenType::I64,        TokenType::BOOL,   TokenType::VOID
+        TokenType::IF,         TokenType::IDENTIFIER, TokenType::ELSE,
+        TokenType::IDENTIFIER, TokenType::WHILE,      TokenType::IDENTIFIER,
+        TokenType::FN,         TokenType::LET,        TokenType::IDENTIFIER,
+        TokenType::STRUCT,     TokenType::RETURN,     TokenType::IDENTIFIER,
+        TokenType::TRUE,       TokenType::FALSE,      TokenType::I8,
+        TokenType::I16,        TokenType::I32,        TokenType::I64,
+        TokenType::BOOL,       TokenType::VOID,       TokenType::TOKEN_EOF,
     };
 
-    for (const auto tokens = lex_string(input);
-         const auto [lexed, expected] : std::ranges::views::zip(tokens, output)) {
+    const auto tokens = lex_string(input);
+    act_test::expect_eq(
+        output.size(), tokens.size(), "Expect exactly output.size() tokens to be lexed"
+    );
+
+    for (const auto [lexed, expected] : std::ranges::views::zip(tokens, output)) {
         act_test::expect_eq(lexed.type, expected);
     }
 }
