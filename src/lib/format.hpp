@@ -10,7 +10,9 @@ struct fmt::formatter<lib::option::Option<T>> {
         return ctx.begin();
     }
 
-    auto format(const lib::option::Option<T>& opt, fmt::format_context& ctx) const {
+    [[nodiscard]] static auto format(
+        const lib::option::Option<T>& opt, fmt::format_context& ctx
+    ) {
         if (!opt.has_some()) { return fmt::format_to(ctx.out(), "None"); }
         return fmt::format_to(ctx.out(), "Some({})", opt.get());
     }
@@ -23,7 +25,9 @@ struct fmt::formatter<lib::option::Option<T>> {
         return ctx.begin();
     }
 
-    auto format(const lib::option::Option<T>& opt, fmt::format_context& ctx) const {
+    [[nodiscard]] static auto format(
+        const lib::option::Option<T>& opt, fmt::format_context& ctx
+    ) {
         return fmt::format_to(ctx.out(), "{}", opt.has_some() ? "Some(())" : "None");
     }
 };
@@ -33,8 +37,8 @@ struct fmt::formatter<lib::option::NoneType> {
     [[nodiscard]] static constexpr auto parse(const fmt::format_parse_context& ctx) {
         return ctx.begin();
     }
-    
-    static auto format(lib::option::NoneType, fmt::format_context& ctx) {
+
+    [[nodiscard]] static auto format(lib::option::NoneType, fmt::format_context& ctx) {
         return fmt::format_to(ctx.out(), "None");
     }
 };
