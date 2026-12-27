@@ -33,6 +33,7 @@ private:
     [[nodiscard]] int current() const { return this->peek(0); }
     [[nodiscard]] int next() const { return this->peek(1); }
     void consume(size_t n = 1);
+    void append_or_ignore(Token token);
 
     [[nodiscard]] std::size_t get_digit_len() const;
     [[nodiscard]] std::size_t get_whitespace_len() const;

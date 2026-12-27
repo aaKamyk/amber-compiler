@@ -11,7 +11,7 @@ std::vector<Token> lxr::Lexer::lex() {
     while (true) {
         auto token = this->next_token();
         const bool is_end = token.type == TokenType::TOKEN_EOF;
-        if (!token.is_ignorable()) { this->m_tokens.emplace_back(std::move(token)); }
+        this->append_or_ignore(std::move(token));
         if (is_end) { return std::move(m_tokens); }
     }
 }
@@ -193,6 +193,12 @@ int lxr::Lexer::previous() const {
 
 void lxr::Lexer::consume(const size_t n) {
     this->m_remaining = this->m_remaining.subspan(n, SourceSpan::until_end);
+}
+
+void lxr::Lexer::append_or_ignore(Token token) {
+    if (this->m_options.keep_comments == false && token.is_comment()) { return; }
+    if (this->m_options.keep_whitespace == false && token.is_whitespace()) { return; }
+    this->m_tokens.emplace_back(std::move(token));
 }
 
 size_t lxr::Lexer::get_digit_len() const {
