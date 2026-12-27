@@ -250,8 +250,9 @@ size_t lxr::Lexer::get_comment_length() const {
 
 std::size_t lxr::Lexer::get_block_comment_length() const {
     std::size_t length = 0;
-    const int ch = this->peek(length);
-    while (ch != EOF) {
+    while (true) {
+        const int ch = this->peek(length);
+        if (ch == EOF) { return length; }
         if (ch == '*' && this->peek(length + 1) == '/') { return length + 2; }
         length++;
     }
