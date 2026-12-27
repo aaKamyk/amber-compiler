@@ -84,11 +84,20 @@ struct Token {
 
     [[nodiscard]] std::string to_string() const;
     [[nodiscard]] constexpr bool is_ignorable() const;
+    [[nodiscard]] constexpr bool is_whitespace() const;
+    [[nodiscard]] constexpr bool is_comment() const;
 };
 
 constexpr bool Token::is_ignorable() const {
-    return this->type == TokenType::WHITESPACE || this->type == TokenType::COMMENT ||
-           this->type == TokenType::BLOCK_COMMENT;
+    return this->is_whitespace() || this->is_comment();
+}
+
+constexpr bool Token::is_whitespace() const {
+    return this->type == TokenType::WHITESPACE;
+}
+
+constexpr bool Token::is_comment() const {
+    return this->type == TokenType::COMMENT || this->type == TokenType::BLOCK_COMMENT;
 }
 
 template <>
