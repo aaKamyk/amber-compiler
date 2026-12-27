@@ -40,6 +40,36 @@ static void test_lex_keyword() {
     }
 }
 
+static void test_lex_operator() {
+    constexpr std::string_view input = R"(-> == != <= >= && || - = ! < > & |)";
+    constexpr std::array output = {
+        TokenType::ARROW,
+        TokenType::EQUALS_EQUALS,
+        TokenType::NOT_EQUALS,
+        TokenType::LESS_EQUAL_THAN,
+        TokenType::GREATER_EQUAL_THAN,
+        TokenType::LOGICAL_AND,
+        TokenType::LOGICAL_OR,
+        TokenType::MINUS,
+        TokenType::EQUALS,
+        TokenType::LOGICAL_NOT,
+        TokenType::LESS_THAN,
+        TokenType::GREATER_THAN,
+        TokenType::BIT_AND,
+        TokenType::BIT_OR,
+        TokenType::TOKEN_EOF,
+    };
+
+    const auto tokens = lex_string(input);
+    act_test::expect_eq(
+        output.size(), tokens.size(), "Expect exactly output.size() tokens to be lexed"
+    );
+
+    for (const auto [lexed, expected] : std::ranges::views::zip(tokens, output)) {
+        act_test::expect_eq(lexed.type, expected);
+    }
+}
+
 void register_lexer_tests() {
     act_test::register_test("lex::lex_empty_string", test_lex_empty_string);
     act_test::register_test("lex::lex_keyword", test_lex_keyword);
