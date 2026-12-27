@@ -7,10 +7,12 @@
 #include "lexer/token.hpp"
 #include "utils/context.hpp"
 
-static std::vector<Token> lex_string(const std::string_view source) {
+static std::vector<Token> lex_string(
+    const std::string_view source, const lxr::LexOptions options = {}
+) {
     const auto file = SourceFile::from_string(source).unwrap();
     CompilationContext ctx;
-    return lxr::lex(file, ctx);
+    return lxr::lex(file, ctx, options);
 }
 
 static void test_lex_empty_string() {
@@ -78,8 +80,38 @@ static void test_lex_operator() {
     }
 }
 
+static void test_lex_comment() {
+    constexpr std::string_view input = "// line comment\n/* block comment */";
+    const std::array output = {
+        Token{
+            .data = std::string{" line comment"},
+            .type = TokenType::COMMENT,
+            .span = SourceSpan{.start = 2, .size = 13}
+        },
+        Token{
+            .data = std::string{" block comment "},
+            .type = TokenType::BLOCK_COMMENT,
+            .span = SourceSpan{.start = 18, .size = 15}
+        },
+        Token{
+            .data = std::monostate{},
+            .type = TokenType::TOKEN_EOF,
+            .span = SourceSpan{.start = 35, .size = 0}
+        }
+    };
+
+    const auto tokens = lex_string(input, lxr::LexOptions::keep_comments());
+    act_test::expect_eq(
+        tokens.size(), output.size(), "Expect exactly output.size() tokens to be lexed"
+    );
+    for (const auto [lexed, expected] : std::ranges::views::zip(tokens, output)) {
+        act_test::expect_eq(lexed, expected);
+    }
+}
+
 void register_lexer_tests() {
     act_test::register_test("lex::lex_empty_string", test_lex_empty_string);
     act_test::register_test("lex::lex_keyword", test_lex_keyword);
     act_test::register_test("lex::operator", test_lex_operator);
+    act_test::register_test("lex::comment", test_lex_comment);
 }
