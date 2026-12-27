@@ -81,4 +81,5 @@ static void test_lex_operator() {
 void register_lexer_tests() {
     act_test::register_test("lex::lex_empty_string", test_lex_empty_string);
     act_test::register_test("lex::lex_keyword", test_lex_keyword);
+    act_test::register_test("lex::operator", test_lex_operator);
 }
