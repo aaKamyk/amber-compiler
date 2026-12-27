@@ -14,7 +14,7 @@ FetchContent_MakeAvailable(fmt)
 add_library(act_common INTERFACE)
 target_include_directories(act_common INTERFACE ${PROJECT_SOURCE_DIR}/src)
 target_compile_definitions(act_common INTERFACE $<$<CONFIG:Debug>:ACT_DEBUG>)
-target_compile_options(act_common INTERFACE -fno-exceptions)
+target_compile_options(act_common INTERFACE -fno-exceptions -freflection)
 target_link_libraries(act_common INTERFACE fmt::fmt)
 target_link_options(act_common INTERFACE $<$<PLATFORM_ID:Linux>:-Wl,--no-undefined>)
 
