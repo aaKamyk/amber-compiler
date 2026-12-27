@@ -4,7 +4,8 @@
 #include <string>
 #include <variant>
 
-#include "../../cmake-build-release/_deps/fmt-src/include/fmt/base.h"
+#include "fmt/base.h"
+#include "lib/meta.hpp"
 #include "source-prep/source_file.hpp"
 
 // clang-format off
@@ -89,6 +90,19 @@ constexpr bool Token::is_ignorable() const {
     return this->type == TokenType::WHITESPACE || this->type == TokenType::COMMENT ||
            this->type == TokenType::BLOCK_COMMENT;
 }
+
+template <>
+struct fmt::formatter<TokenType> {
+    [[nodiscard]] static constexpr auto parse(const fmt::format_parse_context& ctx) {
+        return ctx.begin();
+    }
+
+    [[nodiscard]] static auto format(
+        const TokenType token_type, fmt::format_context& ctx
+    ) {
+        return fmt::format_to(ctx.out(), "{}", meta::to_string(token_type));
+    }
+};
 
 template <>
 struct fmt::formatter<Token> {
