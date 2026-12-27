@@ -19,6 +19,8 @@ struct SourceSpan {
     std::size_t start;
     std::size_t size;
 
+    [[nodiscard]] constexpr bool operator==(const SourceSpan&) const = default;
+
     [[nodiscard]] constexpr SourceSpan subspan(
         const std::size_t offset, const std::size_t len
     ) const {

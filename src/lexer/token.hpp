@@ -78,6 +78,8 @@ struct Token {
     TokenType type{};
     SourceSpan span{};
 
+    [[nodiscard]] constexpr bool operator==(const Token&) const = default;
+
     [[nodiscard]] std::string to_string() const;
     [[nodiscard]] constexpr bool is_ignorable() const;
 };
